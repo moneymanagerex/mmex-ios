@@ -35,6 +35,7 @@ extension StockList {
 extension ViewModel {
     func loadStockList(_ pref: Preference) async {
         guard stockList.reloading() else { return }
+        let revision = cacheRevision
         let ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.stockList.data),
@@ -48,6 +49,7 @@ extension ViewModel {
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         }
+        guard revision == cacheRevision else { return }
         stockList.loaded(ok: ok)
     }
 }

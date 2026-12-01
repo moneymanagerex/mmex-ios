@@ -10,6 +10,7 @@ import SwiftUI
 extension ViewModel {
     func loadInsightsList(_ pref: Preference) async {
         guard insightsList.reloading() else { return }
+        let revision = cacheRevision
         await loadAccountList(pref)
         await loadPayeeList(pref)
         await loadBudgetList(pref)
@@ -25,6 +26,7 @@ extension ViewModel {
             currencyList.state,
         ].allSatisfy { $0 == .ready }
         
+        guard revision == cacheRevision else { return }
         insightsList.loaded(ok: ok)
     }
 }

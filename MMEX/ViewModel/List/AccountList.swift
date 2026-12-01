@@ -35,6 +35,7 @@ extension AccountList {
 extension ViewModel {
     func loadAccountList(_ pref: Preference) async {
         guard accountList.reloading() else { return }
+        let revision = cacheRevision
         let ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.accountList.data),
@@ -48,6 +49,7 @@ extension ViewModel {
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         }
+        guard revision == cacheRevision else { return }
         accountList.loaded(ok: ok)
     }
 }

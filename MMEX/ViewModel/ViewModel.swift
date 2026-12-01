@@ -15,6 +15,13 @@ class ViewModel: ObservableObject {
     @Published var isDatabaseConnected = false
     @Published var recentDatabases = RecentDatabase.load()
     @Published var databaseSessionID = UUID()
+    @Published private(set) var dataRevision = UUID()
+    private(set) var cacheRevision = UUID()
+    @Published var pocketBaseSyncInProgress = false
+    @Published var pocketBaseSyncProgress = PocketBaseSyncProgress(stage: .preparing)
+    @Published var pocketBaseSyncReport: PocketBaseSyncReport?
+    @Published var pocketBaseSyncError: String?
+    private(set) var pocketBaseSyncSessionGuard: PocketBaseSyncSessionGuard?
     var db: Connection?
     var databaseURL: URL?
     var securityScopedDatabaseURL: URL?
@@ -102,6 +109,60 @@ class ViewModel: ObservableObject {
 
     init(withSampleDatabaseInMemory: Void) {
         createDatabase(at: nil, sampleData: true)
+    }
+
+    func invalidatePocketBaseSession() {
+        pocketBaseSyncSessionGuard?.invalidate()
+        pocketBaseSyncSessionGuard = nil
+        invalidateLoadedData()
+        if !pocketBaseSyncInProgress {
+            pocketBaseSyncReport = nil
+            pocketBaseSyncError = nil
+        }
+    }
+
+    func beginDatabaseSession() {
+        let sessionID = UUID()
+        pocketBaseSyncSessionGuard = PocketBaseSyncSessionGuard(sessionID: sessionID)
+        databaseSessionID = sessionID
+    }
+
+    func invalidateLoadedData() {
+        cacheRevision = UUID()
+        unloadAllGroup()
+        journalList = .init()
+        insightsList = .init()
+        enterList = .init()
+        manageList = .init()
+        settingsList = .init()
+        infotableList = .init()
+        currencyList = .init()
+        accountList = .init()
+        assetList = .init()
+        stockList = .init()
+        categoryList = .init()
+        payeeList = .init()
+        transactionList = .init()
+        scheduledList = .init()
+        tagList = .init()
+        fieldList = .init()
+        attachmentList = .init()
+        budgetPeriodList = .init()
+        budgetList = .init()
+        reportList = .init()
+    }
+
+    func notifyDataReloaded() {
+        dataRevision = UUID()
+    }
+
+    var hasDataReloadErrors: Bool {
+        [
+            infotableList.state, currencyList.state, accountList.state, assetList.state, stockList.state,
+            categoryList.state, payeeList.state, transactionList.state, scheduledList.state, tagList.state,
+            fieldList.state, attachmentList.state, budgetPeriodList.state, budgetList.state, reportList.state,
+            manageList
+        ].contains(.error)
     }
 }
 

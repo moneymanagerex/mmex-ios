@@ -70,6 +70,7 @@ extension InfotableList {
 extension ViewModel {
     func loadInfotableList(_ pref: Preference) async {
         guard infotableList.reloading() else { return }
+        let revision = cacheRevision
         let ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.infotableList.data),
@@ -80,6 +81,7 @@ extension ViewModel {
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         }
+        guard revision == cacheRevision else { return }
         infotableList.loaded(ok: ok)
     }
 }

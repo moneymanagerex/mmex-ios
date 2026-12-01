@@ -32,6 +32,7 @@ extension TagList {
 extension ViewModel {
     func loadTagList(_ pref: Preference) async {
         guard tagList.reloading() else { return }
+        let revision = cacheRevision
         let ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.tagList.data),
@@ -40,6 +41,7 @@ extension ViewModel {
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         }
+        guard revision == cacheRevision else { return }
         tagList.loaded(ok: ok)
     }
 }

@@ -10,6 +10,7 @@ import SwiftUI
 extension ViewModel {
     func loadSettingsList(_ pref: Preference) async {
         guard settingsList.reloading() else { return }
+        let revision = cacheRevision
         let ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.infotableList.baseCurrencyId),
@@ -23,6 +24,7 @@ extension ViewModel {
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         }
+        guard revision == cacheRevision else { return }
         settingsList.loaded(ok: ok)
     }
 }

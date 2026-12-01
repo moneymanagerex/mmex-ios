@@ -1,36 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Database filename" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "账本文件名"
-          }
-        }
-      }
-    },
-    "Enter a filename without slashes or control characters." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请输入不含斜杠或控制字符的文件名。"
-          }
-        }
-      }
-    },
-    "The .mmb extension is added automatically." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "会自动添加 .mmb 扩展名。"
-          }
-        }
-      }
-    },
     "" : {
 
     },
@@ -373,6 +343,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ / %2$@"
+          }
+        }
+      }
+    },
+    "%@ #%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ #%2$@"
           }
         }
       }
@@ -740,6 +720,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "90 gün"
+          }
+        }
+      }
+    },
+    "A server write may have succeeded. Review the server before retrying." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器写入可能已成功，请检查服务器后再重试。"
           }
         }
       }
@@ -2256,6 +2246,27 @@
         }
       }
     },
+    "Apply Choices and Sync" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用选择并同步"
+          }
+        }
+      }
+    },
+    "Applying local changes" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在写入本地变更"
+          }
+        }
+      }
+    },
     "Asset" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2447,6 +2458,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "辅助数据"
+          }
+        }
+      }
+    },
+    "Back up your database and stop all other clients. Some data and deletions are not synchronized." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请备份数据库并停止所有其他客户端。部分数据和删除操作不会同步。"
           }
         }
       }
@@ -3423,6 +3444,16 @@
         }
       }
     },
+    "Checking references and changes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查引用和变更"
+          }
+        }
+      }
+    },
     "Choose a category or add splits to continue." : {
       "localizations" : {
         "zh-Hans" : {
@@ -3493,6 +3524,26 @@
         }
       }
     },
+    "Choose an option" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择"
+          }
+        }
+      }
+    },
+    "Choose an option for each conflict before syncing." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先为每个冲突选择解决方式。"
+          }
+        }
+      }
+    },
     "Choose category" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3529,6 +3580,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择交易对象"
+          }
+        }
+      }
+    },
+    "Choosing a version replaces the entire record on the other side. Skipped records and their dependents remain unsynchronized." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择一个版本会替换另一侧的整条记录。跳过的记录及其依赖项不会同步。"
           }
         }
       }
@@ -3659,6 +3720,26 @@
         }
       }
     },
+    "Connecting and checking schema" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在连接并检查数据结构"
+          }
+        }
+      }
+    },
+    "Connection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接"
+          }
+        }
+      }
+    },
     "Contact" : {
       "localizations" : {
         "cs" : {
@@ -3747,6 +3828,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "继续"
+          }
+        }
+      }
+    },
+    "Copied." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已复制。"
           }
         }
       }
@@ -3871,6 +3962,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "複製"
+          }
+        }
+      }
+    },
+    "Copy Error" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制错误"
+          }
+        }
+      }
+    },
+    "Copy Report" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制报告"
           }
         }
       }
@@ -4378,6 +4489,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "创建账本"
+          }
+        }
+      }
+    },
+    "Created on server" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器新增"
+          }
+        }
+      }
+    },
+    "Creating server records" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在创建服务器记录"
+          }
+        }
+      }
+    },
+    "Credentials are stored in Keychain on this device. Use HTTPS to protect them in transit." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "凭据保存在本机钥匙串中。请使用 HTTPS 保护传输中的数据。"
           }
         }
       }
@@ -4928,6 +5069,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "数据库文件"
+          }
+        }
+      }
+    },
+    "Database filename" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账本文件名"
           }
         }
       }
@@ -6770,6 +6921,16 @@
         }
       }
     },
+    "Email or username" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮箱或用户名"
+          }
+        }
+      }
+    },
     "Email Support" : {
       "localizations" : {
         "cs" : {
@@ -6968,6 +7129,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter"
+          }
+        }
+      }
+    },
+    "Enter a filename without slashes or control characters." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入不含斜杠或控制字符的文件名。"
+          }
+        }
+      }
+    },
+    "Enter a valid server URL, username and password." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入有效的服务器地址、用户名和密码。"
           }
         }
       }
@@ -7292,6 +7473,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "expenses"
+          }
+        }
+      }
+    },
+    "Experimental: not all MMEX data is synchronized. Back up your database and stop other clients before syncing." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实验性功能：并非所有 MMEX 数据都会同步。同步前请备份数据库并停止其他客户端。"
           }
         }
       }
@@ -8917,6 +9108,16 @@
     "Infinite" : {
 
     },
+    "Inserted locally" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地新增"
+          }
+        }
+      }
+    },
     "Insights" : {
       "localizations" : {
         "cs" : {
@@ -9070,6 +9271,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Invalid password, please try again."
+          }
+        }
+      }
+    },
+    "Invalid PocketBase credentials in Keychain." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "钥匙串中的 PocketBase 凭据无效。"
           }
         }
       }
@@ -10242,6 +10453,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "貸款"
+          }
+        }
+      }
+    },
+    "Local version" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地版本"
           }
         }
       }
@@ -11483,6 +11704,16 @@
         }
       }
     },
+    "Not synchronized" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未同步"
+          }
+        }
+      }
+    },
     "Notes" : {
       "localizations" : {
         "ar" : {
@@ -11829,6 +12060,16 @@
         }
       }
     },
+    "Open a saved database before synchronizing." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先打开已保存的数据库，再进行同步。"
+          }
+        }
+      }
+    },
     "Open Database" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -12083,6 +12324,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已支付"
+          }
+        }
+      }
+    },
+    "Password" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码"
           }
         }
       }
@@ -12370,6 +12621,16 @@
         }
       }
     },
+    "Please keep the app open until synchronization finishes." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步完成前请保持应用打开。"
+          }
+        }
+      }
+    },
     "Please open or create a database to get started." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -12425,6 +12686,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Please open or create a database to get started."
+          }
+        }
+      }
+    },
+    "PocketBase" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PocketBase"
+          }
+        }
+      }
+    },
+    "Preparing local database" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在准备本地数据库"
           }
         }
       }
@@ -12507,6 +12788,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
+    "Processing local records (not yet committed)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在处理本地记录（尚未提交）"
           }
         }
       }
@@ -12673,6 +12964,16 @@
         }
       }
     },
+    "Reading server data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取服务器数据"
+          }
+        }
+      }
+    },
     "Recent" : {
       "localizations" : {
         "es" : {
@@ -12742,6 +13043,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已对账余额"
+          }
+        }
+      }
+    },
+    "Records processed: %lld / %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已处理记录：%1$lld / %2$lld"
           }
         }
       }
@@ -12831,12 +13142,32 @@
         }
       }
     },
+    "Reloading app data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在刷新应用数据"
+          }
+        }
+      }
+    },
     "Remove" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除记录"
+          }
+        }
+      }
+    },
+    "Remove Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除设置"
           }
         }
       }
@@ -13025,6 +13356,16 @@
         }
       }
     },
+    "Resolution" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解决方式"
+          }
+        }
+      }
+    },
     "Reuse Last Account" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -13135,6 +13476,16 @@
         }
       }
     },
+    "Review Conflicts" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查冲突"
+          }
+        }
+      }
+    },
     "Sample Database in Memory" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -13204,6 +13555,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存并继续记账"
+          }
+        }
+      }
+    },
+    "Save Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存设置"
+          }
+        }
+      }
+    },
+    "Save the current PocketBase settings before synchronizing." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先保存当前 PocketBase 设置，再进行同步。"
           }
         }
       }
@@ -14131,6 +14502,16 @@
         }
       }
     },
+    "Selected versions will replace records on the other side. Back up your database and stop all other clients." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择的版本将替换另一侧的记录。请先备份数据库并停止其他客户端。"
+          }
+        }
+      }
+    },
     "Send Anonymous Usage Data" : {
       "localizations" : {
         "cs" : {
@@ -14185,6 +14566,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send Anonymous Usage Data"
+          }
+        }
+      }
+    },
+    "Server URL" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器地址"
+          }
+        }
+      }
+    },
+    "Server version" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器版本"
           }
         }
       }
@@ -14313,6 +14714,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定"
+          }
+        }
+      }
+    },
+    "Settings removed." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置已删除。"
+          }
+        }
+      }
+    },
+    "Settings saved." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置已保存。"
           }
         }
       }
@@ -14581,6 +15002,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Social Media"
+          }
+        }
+      }
+    },
+    "Some records were skipped; other eligible records were synchronized." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过部分记录；其他符合条件的记录已同步。"
           }
         }
       }
@@ -15469,6 +15900,86 @@
         }
       }
     },
+    "Synchronization" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步"
+          }
+        }
+      }
+    },
+    "Synchronization Error" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步错误"
+          }
+        }
+      }
+    },
+    "Synchronization finished, but some data could not be reloaded. Reopen the database to refresh it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步已完成，但部分数据无法重新加载。请重新打开数据库以刷新。"
+          }
+        }
+      }
+    },
+    "Synchronization Report" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步报告"
+          }
+        }
+      }
+    },
+    "Synchronization stopped before writing because some changes require review." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分变更需要检查，同步已在写入前停止。"
+          }
+        }
+      }
+    },
+    "Synchronize Now" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即同步"
+          }
+        }
+      }
+    },
+    "Synchronize with PocketBase?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与 PocketBase 同步？"
+          }
+        }
+      }
+    },
+    "Synchronizing with PocketBase" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在与 PocketBase 同步"
+          }
+        }
+      }
+    },
     "Tab Icons" : {
       "localizations" : {
         "cs" : {
@@ -15511,6 +16022,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tab Icons"
+          }
+        }
+      }
+    },
+    "Table %lld of %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld / %2$lld 个表"
+          }
+        }
+      }
+    },
+    "Tables completed: %lld / %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成表：%1$lld / %2$lld"
           }
         }
       }
@@ -15746,6 +16278,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terms of Service"
+          }
+        }
+      }
+    },
+    "The .mmb extension is added automatically." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会自动添加 .mmb 扩展名。"
+          }
+        }
+      }
+    },
+    "The active database changed during synchronization. The report refers to the previous database." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步期间切换了数据库。报告对应之前的数据库。"
           }
         }
       }
@@ -17087,6 +17639,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upcoming Features"
+          }
+        }
+      }
+    },
+    "Updated locally" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地更新"
+          }
+        }
+      }
+    },
+    "Updated on server" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器更新"
+          }
+        }
+      }
+    },
+    "Updating server records" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在更新服务器记录"
+          }
+        }
+      }
+    },
+    "Use Local" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用本地"
+          }
+        }
+      }
+    },
+    "Use Server" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用服务器"
           }
         }
       }

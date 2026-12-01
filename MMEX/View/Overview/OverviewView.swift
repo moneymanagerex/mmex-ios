@@ -74,13 +74,12 @@ struct OverviewView: View {
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            Task {
-                await vm.loadAccountList(pref)
-                await vm.loadPayeeList(pref)
-                await vm.loadScheduledList(pref)
-                viewModel.refresh(db: vm.db, accounts: vm.accountList.data.readyValue ?? [:], context: context)
-            }
+        .task(id: vm.dataRevision) {
+            await vm.loadAccountList(pref)
+            await vm.loadPayeeList(pref)
+            await vm.loadScheduledList(pref)
+            guard !Task.isCancelled else { return }
+            viewModel.refresh(db: vm.db, accounts: vm.accountList.data.readyValue ?? [:], context: context)
         }
         .onChange(of: context.selectedAccountId) { _, _ in
             viewModel.refresh(db: vm.db, accounts: vm.accountList.data.readyValue ?? [:], context: context)

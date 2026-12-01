@@ -36,6 +36,7 @@ extension AttachmentList {
 extension ViewModel {
     func loadAttachmentList(_ pref: Preference) async {
         guard attachmentList.reloading() else { return }
+        let revision = cacheRevision
         let ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.attachmentList.data),
@@ -44,6 +45,7 @@ extension ViewModel {
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         }
+        guard revision == cacheRevision else { return }
         attachmentList.loaded(ok: ok)
     }
 }

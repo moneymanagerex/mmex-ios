@@ -82,6 +82,7 @@ extension ViewModel {
 
                 do {
                     let connection = try isNew ? Connection(url.path) : openExistingConnection(at: url, password: password)
+                    invalidatePocketBaseSession()
                     unloadAll()
                     db = nil
                     releaseDatabaseAccess()
@@ -89,7 +90,7 @@ extension ViewModel {
                     if hasScopedAccess { securityScopedDatabaseURL = url }
                     databaseURL = url
                     isDatabaseConnected = true
-                    databaseSessionID = UUID()
+                    beginDatabaseSession()
                     _ = Repository(connection).setPragma(name: "journal_mode", value: "MEMORY")
                     saveBookmark(for: url)
                     log.info("Successfully connected to database: \(url.path)")
@@ -104,13 +105,14 @@ extension ViewModel {
         } else if isNew {
             do {
                 let connection = try Connection()
+                invalidatePocketBaseSession()
                 unloadAll()
                 db = nil
                 releaseDatabaseAccess()
                 db = connection
                 isDatabaseConnected = true
                 databaseURL = nil
-                databaseSessionID = UUID()
+                beginDatabaseSession()
                 _ = Repository(connection).setPragma(name: "journal_mode", value: "MEMORY")
                 log.info("Successfully created database in memory")
                 return true
@@ -268,13 +270,14 @@ extension ViewModel {
         do {
             let connection = try initializeDatabase(setup, at: url)
             guard saveBookmark(for: url) else { throw setupError("Cannot save database access") }
+            invalidatePocketBaseSession()
             unloadAll()
             db = nil
             releaseDatabaseAccess()
             db = connection
             databaseURL = url
             isDatabaseConnected = true
-            databaseSessionID = UUID()
+            beginDatabaseSession()
         } catch {
             log.error("Failed to create configured database: \(error)")
             if FileManager.default.fileExists(atPath: url.path) {
@@ -361,6 +364,7 @@ extension ViewModel {
             guard AccountRepository(connection).count() != nil, saveBookmark(for: url) else {
                 throw setupError("The database was saved, but could not be opened. Open it from Files.")
             }
+            invalidatePocketBaseSession()
             unloadAll()
             db = nil
             releaseDatabaseAccess()
@@ -368,7 +372,7 @@ extension ViewModel {
             databaseURL = url
             if hasScopedAccess { securityScopedDatabaseURL = url }
             isDatabaseConnected = true
-            databaseSessionID = UUID()
+            beginDatabaseSession()
         } catch {
             if hasScopedAccess { url.stopAccessingSecurityScopedResource() }
             throw error
@@ -435,6 +439,7 @@ extension ViewModel {
 
     /// Closes the current database connection and resets related states.
     func closeDatabase() {
+        invalidatePocketBaseSession()
         // Write any unsaved changes back to the original file
         if let databaseURL = databaseURL {
             log.info("Attempting to merge changes to: \(databaseURL.path)")

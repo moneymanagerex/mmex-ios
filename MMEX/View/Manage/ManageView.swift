@@ -139,6 +139,9 @@ struct ManageView: View {
             groupTheme.section(
                 nameView: { Text("Database") }
             ) {
+                NavigationLink("PocketBase") {
+                    PocketBaseView()
+                }
                 databaseButton("Open Database", fg: .white, bg: .blue) {
                     isDocumentPickerPresented = true
                 }
