@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F1A000012000000000000001 /* PocketBaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A000022000000000000001 /* PocketBaseView.swift */; };
+		F1A000032000000000000001 /* PocketBaseSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A000042000000000000001 /* PocketBaseSync.swift */; };
+		F1B000012000000000000001 /* PocketBaseSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B000022000000000000001 /* PocketBaseSyncTests.swift */; };
+		F1B000032000000000000001 /* tables.sql in Test Resources */ = {isa = PBXBuildFile; fileRef = 920823F32CA3D16400388AB2 /* tables.sql */; };
+		F1B000042000000000000001 /* SQLite in Test Frameworks */ = {isa = PBXBuildFile; productRef = F1B000112000000000000001 /* SQLite */; };
 		920823F42CA3D16400388AB2 /* tables.sql in Resources */ = {isa = PBXBuildFile; fileRef = 920823F32CA3D16400388AB2 /* tables.sql */; };
 		920823F62CA498A200388AB2 /* CurrencyHistoryData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 920823F52CA498A200388AB2 /* CurrencyHistoryData.swift */; };
 		920823F82CA498B500388AB2 /* CurrencyHistoryRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 920823F72CA498B500388AB2 /* CurrencyHistoryRepository.swift */; };
@@ -247,6 +252,10 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		F1A000022000000000000001 /* PocketBaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBaseView.swift; sourceTree = "<group>"; };
+		F1A000042000000000000001 /* PocketBaseSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBaseSync.swift; sourceTree = "<group>"; };
+		F1B000022000000000000001 /* PocketBaseSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBaseSyncTests.swift; sourceTree = "<group>"; };
+		F1B000062000000000000001 /* MMEXTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MMEXTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		920823F32CA3D16400388AB2 /* tables.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = tables.sql; sourceTree = "<group>"; };
 		920823F52CA498A200388AB2 /* CurrencyHistoryData.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CurrencyHistoryData.swift; sourceTree = "<group>"; };
 		920823F72CA498B500388AB2 /* CurrencyHistoryRepository.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CurrencyHistoryRepository.swift; sourceTree = "<group>"; };
@@ -508,6 +517,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F1B000092000000000000001 /* MMEXTests Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F1B000042000000000000001 /* SQLite in Test Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -560,6 +577,7 @@
 				92F686122CF11E3300171A6A /* Budget */,
 				92F686112CF11E1700171A6A /* Report */,
 				A37E7D832C9AC14800B4ECFC /* ManageView.swift */,
+				F1A000022000000000000001 /* PocketBaseView.swift */,
 			);
 			path = Manage;
 			sourceTree = "<group>";
@@ -969,6 +987,7 @@
 				920824112CA4C6A400388AB2 /* BudgetRepository.swift */,
 				920824152CA4C95F00388AB2 /* ReportRepository.swift */,
 				A3B7D5F12FEBBCBD00F87DE0 /* JournalRepository.swift */,
+				F1A000042000000000000001 /* PocketBaseSync.swift */,
 			);
 			path = Repository;
 			sourceTree = "<group>";
@@ -989,6 +1008,7 @@
 			isa = PBXGroup;
 			children = (
 				A3C142292C89751500D3CEC0 /* MMEX */,
+				F1B000072000000000000001 /* MMEXTests */,
 				A386B2A92CDB22DA004AD9E3 /* Frameworks */,
 				A3C142282C89751500D3CEC0 /* Products */,
 			);
@@ -998,8 +1018,17 @@
 			isa = PBXGroup;
 			children = (
 				A3C142272C89751500D3CEC0 /* MMEX.app */,
+				F1B000062000000000000001 /* MMEXTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		F1B000072000000000000001 /* MMEXTests */ = {
+			isa = PBXGroup;
+			children = (
+				F1B000022000000000000001 /* PocketBaseSyncTests.swift */,
+			);
+			path = MMEXTests;
 			sourceTree = "<group>";
 		};
 		A3C142292C89751500D3CEC0 /* MMEX */ = {
@@ -1111,7 +1140,46 @@
 			productReference = A3C142272C89751500D3CEC0 /* MMEX.app */;
 			productType = "com.apple.product-type.application";
 		};
+		F1B0000B2000000000000001 /* MMEXTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F1B0000C2000000000000001 /* Build configuration list for PBXNativeTarget "MMEXTests" */;
+			buildPhases = (
+				F1B000082000000000000001 /* MMEXTests Sources */,
+				F1B000092000000000000001 /* MMEXTests Frameworks */,
+				F1B0000A2000000000000001 /* MMEXTests Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F1B000102000000000000001 /* PBXTargetDependency */,
+			);
+			name = MMEXTests;
+			packageProductDependencies = (
+				F1B000112000000000000001 /* SQLite */,
+			);
+			productName = MMEXTests;
+			productReference = F1B000062000000000000001 /* MMEXTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
+
+/* Begin PBXContainerItemProxy section */
+		F1B0000F2000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A3C1421F2C89751500D3CEC0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A3C142262C89751500D3CEC0;
+			remoteInfo = MMEX;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		F1B000102000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A3C142262C89751500D3CEC0 /* MMEX */;
+			targetProxy = F1B0000F2000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXProject section */
 		A3C1421F2C89751500D3CEC0 /* Project object */ = {
@@ -1124,6 +1192,10 @@
 					A3C142262C89751500D3CEC0 = {
 						CreatedOnToolsVersion = 15.4;
 						LastSwiftMigration = 1620;
+					};
+					F1B0000B2000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = A3C142262C89751500D3CEC0;
 					};
 				};
 			};
@@ -1159,6 +1231,7 @@
 			projectRoot = "";
 			targets = (
 				A3C142262C89751500D3CEC0 /* MMEX */,
+				F1B0000B2000000000000001 /* MMEXTests */,
 			);
 		};
 /* End PBXProject section */
@@ -1174,6 +1247,14 @@
 				A3C1422F2C89751600D3CEC0 /* Assets.xcassets in Resources */,
 				A32AAED62CC3FD23005B4AEF /* Localizable.xcstrings in Resources */,
 				920823F42CA3D16400388AB2 /* tables.sql in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F1B0000A2000000000000001 /* MMEXTests Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F1B000032000000000000001 /* tables.sql in Test Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1392,6 +1473,8 @@
 				92F686012CF0E73400171A6A /* BudgetGroup.swift in Sources */,
 				A35E55252FE3CB4E00A4529C /* SplitEditView.swift in Sources */,
 				A37E7D842C9AC14800B4ECFC /* ManageView.swift in Sources */,
+				F1A000012000000000000001 /* PocketBaseView.swift in Sources */,
+				F1A000032000000000000001 /* PocketBaseSync.swift in Sources */,
 				92F685F72CEEA7C000171A6A /* ReportList.swift in Sources */,
 				924352EE2CB060D80052E4BC /* Theme.swift in Sources */,
 				92F686052CF0F31700171A6A /* BudgetValidation.swift in Sources */,
@@ -1410,6 +1493,14 @@
 				924353332CCD2D580052E4BC /* AssetGroup.swift in Sources */,
 				920824162CA4C95F00388AB2 /* ReportRepository.swift in Sources */,
 				A37E7D902C9AC4F300B4ECFC /* LegalTermsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F1B000082000000000000001 /* MMEXTests Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F1B000012000000000000001 /* PocketBaseSyncTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1557,8 +1648,9 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 57;
+				CURRENT_PROJECT_VERSION = 58;
 				DEVELOPMENT_ASSET_PATHS = "\"MMEX/Preview Content\"";
+				ENABLE_TESTABILITY = YES;
 				ENABLE_PREVIEWS = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
@@ -1580,7 +1672,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.3.8;
+				MARKETING_VERSION = 0.3.9;
 				OTHER_CFLAGS = (
 					"-DSQLITE_HAS_CODEC",
 					"-DNDEBUG",
@@ -1605,7 +1697,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 57;
+				CURRENT_PROJECT_VERSION = 58;
 				DEVELOPMENT_ASSET_PATHS = "\"MMEX/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = "SQLITE_HAS_CODEC=1";
@@ -1624,7 +1716,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.3.8;
+				MARKETING_VERSION = 0.3.9;
 				OTHER_CFLAGS = (
 					"-DSQLITE_HAS_CODEC",
 					"-DNDEBUG",
@@ -1637,6 +1729,48 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "MMEX/Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F1B0000D2000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.guangong.mmex.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MMEX.app/MMEX";
+			};
+			name = Debug;
+		};
+		F1B0000E2000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.guangong.mmex.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MMEX.app/MMEX";
 			};
 			name = Release;
 		};
@@ -1657,6 +1791,15 @@
 			buildConfigurations = (
 				A3C142362C89751600D3CEC0 /* Debug */,
 				A3C142372C89751600D3CEC0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F1B0000C2000000000000001 /* Build configuration list for PBXNativeTarget "MMEXTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F1B0000D2000000000000001 /* Debug */,
+				F1B0000E2000000000000001 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -1689,6 +1832,11 @@
 		};
 		A3C142392C89754C00D3CEC0 /* SQLite */ = {
 			isa = XCSwiftPackageProductDependency;
+			productName = SQLite;
+		};
+		F1B000112000000000000001 /* SQLite */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A3C142382C89754C00D3CEC0 /* XCLocalSwiftPackageReference "../SQLite.swift" */;
 			productName = SQLite;
 		};
 /* End XCSwiftPackageProductDependency section */

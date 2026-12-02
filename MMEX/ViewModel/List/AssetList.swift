@@ -35,6 +35,7 @@ extension AssetList {
 extension ViewModel {
     func loadAssetList(_ pref: Preference) async {
         guard assetList.reloading() else { return }
+        let revision = cacheRevision
         let ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.assetList.data),
@@ -48,6 +49,7 @@ extension ViewModel {
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         }
+        guard revision == cacheRevision else { return }
         assetList.loaded(ok: ok)
     }
 }

@@ -104,11 +104,22 @@ Choose **Get Started**, select a base currency, and create your first account. C
 
 By default, the database is stored locally in the app's folder in Files under **On My iPhone/iPad**. It is not automatically synced. Copy it to a safe location for backup before deleting the app. You can instead choose a filename and save location during setup, or open an existing MMEX database from Files. The `.mmb` extension is added automatically.
 
+Experimental manual PocketBase synchronization is available under **Manage → PocketBase**. Back up the database before syncing and review the synchronization report: unsupported data and deletions are not synchronized. The backend checks a server record before updating it, but that check and update are not atomic; stop other clients while syncing to avoid overwriting concurrent edits.
+The progress display shows separate table and per-table record progress for each phase, not overall completion. Local processing counts include sync baselines and remain uncommitted until the local transaction succeeds. Synchronization errors and reports can be copied; saved credentials are not added to the copied text. References are checked across both databases before writing, and accounts are created before their transactions. Transfers with missing destination accounts block synchronization and identify the missing account.
+For transaction status, number, notes and update/deletion timestamps, it represents local NULL text as an empty string on PocketBase, as desktop does for comparison, without changing unchanged local values. Other NULL fields and integer writes outside the JavaScript safe-integer range are rejected before server writes.
+Database metadata (`INFOTABLE_V1`), including the base currency, is not synchronized until its identity and setting semantics are defined.
+The experimental backend can copy new split-transaction groups and synchronize one-sided changes to existing groups with an unchanged membership and complete common baseline. Server updates use atomic batches; local imports use a database transaction. Unsupported split groups and transactions with linked investment, attachment, tag, or custom-field data are skipped and reported while other eligible records synchronize.
+For ordinary records with the same ID and conflicting changes, review both complete records and choose local, server, or skip. The selected version replaces the entire other record; choices are rejected if the reviewed data or database session changes. Skipped records and their dependents remain unsynchronized. Different account or payee IDs with the same name are skipped rather than merged; rename one before retrying. Split-group conflicts and deletions still block synchronization.
+
 New databases use a default name such as `MMEX-2026-11-13-213451.mmb`, based on local creation time. If that name already exists, a numeric suffix keeps the existing file intact.
 
 Use **Recent Databases** on the welcome screen or under **Manage** to reopen one of the ten most recently opened files. Swipe left to remove an entry; this does not delete the file. If a file has moved or access has expired, choose it again in Files. Encrypted files still require their password.
 
 Swipe a recent database and choose **Rename** to set a display name without changing the file. When entering a transaction, search or create accounts, payees and categories from their selectors, use an offered payee category if appropriate, or choose **Save and Add Another** to continue with the same account.
+
+### PocketBase integration test
+
+The opt-in test in [PocketBaseSyncTests.swift](./MMEXTests/PocketBaseSyncTests.swift) writes records to a local PocketBase instance. Use a disposable instance initialized with the PocketMMEX schema, never an instance containing real data. Set `POCKETBASE_TEST_URL` (an `http://127.0.0.1` URL), `POCKETBASE_TEST_IDENTITY`, and `POCKETBASE_TEST_PASSWORD` in the Xcode test scheme environment. Without these values the integration test is skipped.
 
 ## App Store release assets
 

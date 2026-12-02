@@ -37,6 +37,7 @@ extension BudgetList {
 extension ViewModel {
     func loadBudgetList(_ pref: Preference) async {
         guard budgetList.reloading() else { return }
+        let revision = cacheRevision
         var ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.budgetList.data),
@@ -51,6 +52,7 @@ extension ViewModel {
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         }
+        guard revision == cacheRevision else { return }
         if ok { ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.categoryList.evalPath),
@@ -58,12 +60,14 @@ extension ViewModel {
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         } }
+        guard revision == cacheRevision else { return }
         if ok { ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.budgetList.evalOrder),
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         } }
+        guard revision == cacheRevision else { return }
         budgetList.loaded(ok: ok)
     }
 }

@@ -64,6 +64,7 @@ extension TransactionList {
 extension ViewModel {
     func loadTransactionList(_ pref: Preference) async {
         guard transactionList.reloading() else { return }
+        let revision = cacheRevision
         var ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 //load(pref, &taskGroup, keyPath: \Self.transactionList.data),
@@ -89,6 +90,7 @@ extension ViewModel {
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         }
+        guard revision == cacheRevision else { return }
         if ok { ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.categoryList.evalPath),
@@ -96,6 +98,7 @@ extension ViewModel {
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         } }
+        guard revision == cacheRevision else { return }
         transactionList.loaded(ok: ok)
     }
 }

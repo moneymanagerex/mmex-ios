@@ -62,6 +62,7 @@ extension CategoryList {
 extension ViewModel {
     func loadCategoryList(_ pref: Preference) async {
         guard categoryList.reloading() else { return }
+        let revision = cacheRevision
         var ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.categoryList.data),
@@ -72,6 +73,7 @@ extension ViewModel {
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         }
+        guard revision == cacheRevision else { return }
         if ok { ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.categoryList.evalPath),
@@ -80,6 +82,7 @@ extension ViewModel {
             ].allSatisfy({$0})
             return await taskGroupOk(taskGroup, ok)
         } }
+        guard revision == cacheRevision else { return }
         categoryList.loaded(ok: ok)
     }
 }

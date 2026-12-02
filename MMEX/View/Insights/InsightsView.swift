@@ -92,9 +92,10 @@ struct InsightsView: View {
             .padding(.horizontal)
             .padding(.top, 10)
         }
-        .task {
+        .task(id: vm.dataRevision) {
             log.debug("DEBUG: InsightsView.task(main=\(Thread.isMainThread))")
             await vm.loadInsightsList(pref)
+            guard !Task.isCancelled else { return }
             syncDatesFromContext()
             viewModel.load(
                 db: vm.db,

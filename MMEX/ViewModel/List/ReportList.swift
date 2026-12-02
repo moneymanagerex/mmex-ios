@@ -32,6 +32,7 @@ extension ReportList {
 extension ViewModel {
     func loadReportList(_ pref: Preference) async {
         guard reportList.reloading() else { return }
+        let revision = cacheRevision
         let ok = await withTaskGroup(of: Bool.self) { taskGroup -> Bool in
             let ok = [
                 load(pref, &taskGroup, keyPath: \Self.reportList.data),
@@ -40,6 +41,7 @@ extension ViewModel {
             ].allSatisfy { $0 }
             return await taskGroupOk(taskGroup, ok)
         }
+        guard revision == cacheRevision else { return }
         reportList.loaded(ok: ok)
     }
 }

@@ -102,20 +102,35 @@ extension ViewModel {
     }
 
     func loadAllList(_ pref: Preference) async {
+        let revision = cacheRevision
         await loadInfotableList(pref)
+        guard revision == cacheRevision else { return }
         await loadCurrencyList(pref)
+        guard revision == cacheRevision else { return }
         await loadAccountList(pref)
+        guard revision == cacheRevision else { return }
         await loadAssetList(pref)
+        guard revision == cacheRevision else { return }
         await loadStockList(pref)
+        guard revision == cacheRevision else { return }
         await loadCategoryList(pref)
+        guard revision == cacheRevision else { return }
         await loadPayeeList(pref)
+        guard revision == cacheRevision else { return }
         await loadTransactionList(pref)
+        guard revision == cacheRevision else { return }
         await loadScheduledList(pref)
+        guard revision == cacheRevision else { return }
         await loadTagList(pref)
+        guard revision == cacheRevision else { return }
         await loadFieldList(pref)
+        guard revision == cacheRevision else { return }
         await loadAttachmentList(pref)
+        guard revision == cacheRevision else { return }
         await loadBudgetPeriodList(pref)
+        guard revision == cacheRevision else { return }
         await loadBudgetList(pref)
+        guard revision == cacheRevision else { return }
         await loadReportList(pref)
     }
 

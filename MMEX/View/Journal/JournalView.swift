@@ -107,13 +107,12 @@ struct JournalView: View {
  //           .onChange(of: debounce.output) { _, query in
 //              vm.filterJournals(by: query)
 //            }
-        .task {
+        .task(id: vm.dataRevision) {
             log.debug("DEBUG: JournalView.onAppear(main=\(Thread.isMainThread))")
             await vm.loadTransactionList(pref)
             await vm.loadJournalList(pref)
-            Task {
-                journalViewModel.load(from: vm.db, accountId: context.selectedAccountId)
-            }
+            guard !Task.isCancelled else { return }
+            journalViewModel.load(from: vm.db, accountId: context.selectedAccountId)
         }
     }
 
