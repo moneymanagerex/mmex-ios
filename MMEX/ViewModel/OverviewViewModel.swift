@@ -18,6 +18,7 @@ final class OverviewViewModel: ObservableObject {
     @Published private(set) var expenseChange: Double = 0
     @Published private(set) var netWorthChange: Double = 0
     @Published private(set) var accountBalances: [DataId: Double] = [:]
+    @Published private(set) var selectedAccountBalance: Double = 0
 
     private var refreshTask: Task<Void, Never>?
 
@@ -52,34 +53,47 @@ final class OverviewViewModel: ObservableObject {
             self.transactions = currentTransactions
             self.previousTransactions = oldTransactions
             self.accountBalances = balances
-            self.calculateKPI(from: currentTransactions, previousTransactions: oldTransactions, accounts: accounts)
+            self.selectedAccountBalance = accountId.isVoid ? 0 : (balances[accountId] ?? 0)
+            self.calculateKPI(from: currentTransactions, previousTransactions: oldTransactions, accounts: accounts, selectedAccountId: accountId)
         }
     }
 
-    private func calculateKPI(from transactions: [TransactionData], previousTransactions: [TransactionData], accounts: [DataId: AccountData]) {
+    private func calculateKPI(from transactions: [TransactionData], previousTransactions: [TransactionData], accounts: [DataId: AccountData], selectedAccountId: DataId) {
         let income = transactions.filter { $0.transCode == .deposit }.reduce(0) { $0 + $1.transAmount }
         let expense = transactions.filter { $0.transCode == .withdrawal }.reduce(0) { $0 + $1.transAmount }
         let previousIncome = previousTransactions.filter { $0.transCode == .deposit }.reduce(0) { $0 + $1.transAmount }
         let previousExpense = previousTransactions.filter { $0.transCode == .withdrawal }.reduce(0) { $0 + $1.transAmount }
 
-        let worth: Double
-        let oldWorth: Double
-        if !accountBalances.isEmpty {
-            worth = accountBalances.values.reduce(0, +)
-            oldWorth = worth - (income - expense - previousIncome + previousExpense)
-        } else {
-            let initialBalance = accounts.values.reduce(0) { $0 + $1.initialBal }
-            worth = income - expense + initialBalance
-            oldWorth = previousIncome - previousExpense + initialBalance
-        }
-
         self.income = income
         self.expense = expense
         incomeChange = Self.change(current: income, previous: previousIncome)
         expenseChange = Self.change(current: expense, previous: previousExpense)
-        netWorth = worth
-        previousNetWorth = oldWorth
-        netWorthChange = Self.change(current: worth, previous: oldWorth)
+
+        if selectedAccountId.isVoid {
+            // All Accounts → show total Net Worth
+            let worth: Double
+            let oldWorth: Double
+            if !accountBalances.isEmpty {
+                worth = accountBalances.values.reduce(0, +)
+                oldWorth = worth - (income - expense - previousIncome + previousExpense)
+            } else {
+                let initialBalance = accounts.values.reduce(0) { $0 + $1.initialBal }
+                worth = income - expense + initialBalance
+                oldWorth = previousIncome - previousExpense + initialBalance
+            }
+            netWorth = worth
+            previousNetWorth = oldWorth
+            netWorthChange = Self.change(current: worth, previous: oldWorth)
+        } else {
+            // Specific account selected → show that account's balance
+            let accountBalance = selectedAccountBalance
+            let periodNet = income - expense
+            let previousPeriodNet = previousIncome - previousExpense
+            let accountOldWorth = accountBalance - periodNet + previousPeriodNet
+            netWorth = accountBalance
+            previousNetWorth = accountOldWorth
+            netWorthChange = Self.change(current: accountBalance, previous: accountOldWorth)
+        }
     }
 
     private static func change(current: Double, previous: Double) -> Double {
