@@ -20,6 +20,7 @@ struct FinancialSummaryCard: View {
     let transactions: [TransactionData]
     
     @EnvironmentObject var pref: Preference
+    @EnvironmentObject var context: AppContext
     
     var body: some View {
         VStack(spacing: 0) {
@@ -78,7 +79,7 @@ struct FinancialSummaryCard: View {
     private var netWorthRow: some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Net Worth")
+                Text(context.isAllAccounts ? "Net Worth" : "Balance")
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                 
