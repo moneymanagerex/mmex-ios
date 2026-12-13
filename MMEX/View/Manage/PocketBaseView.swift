@@ -162,7 +162,19 @@ struct PocketBaseView: View {
                                 .font(.footnote)
                             ForEach(report.reviewConflicts) { conflict in
                                 VStack(alignment: .leading, spacing: 8) {
-                                    Text("\(conflict.collection) #\(conflict.businessId)").font(.headline)
+                                    HStack {
+                                        Text(conflict.collection)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                        Text("#\(conflict.businessId)")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                        if !conflict.displayName.isEmpty {
+                                            Text(conflict.displayName)
+                                                .font(.subheadline)
+                                                .fontWeight(.medium)
+                                        }
+                                    }
                                     DisclosureGroup("Local version") {
                                         Text(prettySnapshot(conflict.localSnapshot))
                                             .font(.system(.caption, design: .monospaced))

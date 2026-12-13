@@ -32,6 +32,23 @@ struct PocketBaseRecordConflict: Identifiable, Equatable, Sendable {
     let instanceKey: String
 
     var id: String { "\(collection)#\(businessId)" }
+    
+    /// Extracts a human-friendly name from the local snapshot for display purposes.
+    var displayName: String {
+        // Try common name fields in order of preference
+        let nameFields = ["ACCOUNTNAME", "STOCKNAME", "ASSETNAME", "CATEGNAME",
+                          "PAYEENAME", "CURRENCYNAME", "TRANSCODE", "SYMBOL", "NOTES"]
+        guard let data = localSnapshot.data(using: .utf8),
+              let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+            return ""
+        }
+        for field in nameFields {
+            if let value = json[field] as? String, !value.isEmpty {
+                return value
+            }
+        }
+        return ""
+    }
 }
 
 enum PocketBaseConflictChoice: String, Sendable {
