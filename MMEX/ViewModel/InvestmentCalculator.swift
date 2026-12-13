@@ -1,0 +1,448 @@
+//
+//  InvestmentCalculator.swift
+//  MMEX
+//
+//  Centralized investment calculation engine.
+//  Ports business logic from PocketBaseWebApp/src/investments.mjs and assets.mjs.
+//
+
+import Foundation
+
+struct InvestmentCalculator {
+    
+    // MARK: - Stock Position Calculation
+    
+    /// Computes a stock position from raw data, following MMEX moving-average cost method.
+    /// - Parameters:
+    ///   - stock: The stock record from STOCK_V1
+    ///   - links: All transaction links pointing to this stock (LINKTYPE == "Stock", LINKRECORDID == stock.id)
+    ///   - transactions: All transactions indexed by TRANSID
+    ///   - shareInfo: All share records indexed by CHECKINGACCOUNTID (== TRANSID)
+    ///   - accountById: All accounts indexed by ACCOUNTID
+    ///   - stockHistory: Price history for this symbol
+    /// - Returns: Computed StockPosition
+    static func computeStockPosition(
+        stock: StockData,
+        links: [TransactionLinkData],
+        transactions: [DataId: TransactionData],
+        shareInfo: [DataId: TransactionShareData],
+        accountById: [DataId: AccountData],
+        stockHistory: [StockHistoryData]
+    ) -> StockPosition {
+        let accountId = stock.accountId
+        let account = accountById[accountId]
+        let accountName = account?.name ?? ""
+        let currencyId = account?.currencyId ?? DataId(1)
+        
+        // Find linked trades sorted by date
+        let stockLinks = links.filter { link in
+            link.refType == .stock && link.refId == stock.id
+        }
+        
+        let trades: [TradeRecord] = stockLinks.compactMap { link in
+            guard let trx = transactions[link.transId] else { return nil }
+            let share = shareInfo[link.transId]
+            guard let share = share else { return nil }
+            return TradeRecord(transaction: trx, shareInfo: share)
+        }.sorted { a, b in
+            let dateA = a.transaction.transDate.string
+            let dateB = b.transaction.transDate.string
+            if dateA == dateB {
+                return a.transaction.id.value < b.transaction.id.value
+            }
+            return dateA < dateB
+        }
+        
+        let validTrades = trades.filter { $0.isValid }
+        
+        // Compute quantity and cost basis using moving average method
+        var quantity: Double
+        var basis: Double
+        
+        if !stockLinks.isEmpty {
+            // Use linked trades to compute holdings
+            quantity = 0
+            basis = 0
+            
+            for trade in validTrades {
+                let sharesMoved = trade.quantity
+                let price = trade.price
+                let fee = trade.commission
+                let average = quantity > 0 ? basis / quantity : 0
+                
+                if sharesMoved > 0 {
+                    // Buy: add to cost basis
+                    basis += sharesMoved * price + fee
+                } else {
+                    // Sell: reduce cost basis at average
+                    basis += sharesMoved * average
+                }
+                
+                quantity = max(0, quantity + sharesMoved)
+                if basis < 0 { basis = 0 }
+            }
+        } else {
+            // Legacy position (no linked trades): use stored values
+            quantity = stock.numShares
+            if stock.purchaseValue > 0 {
+                basis = stock.purchaseValue
+            } else {
+                basis = quantity * stock.purchasePrice
+            }
+        }
+        
+        // Determine current price
+        let storedPrice = stock.currentPrice
+        let priceFromHistory = stockHistory
+            .filter { $0.symbol == stock.symbol }
+            .sorted { $0.date.string > $1.date.string }
+            .first(where: { $0.date.string <= todayString() })?
+            .price
+        
+        let price: Double
+        let priceAvailable: Bool
+        
+        if storedPrice > 0 {
+            price = storedPrice
+            priceAvailable = true
+        } else if let histPrice = priceFromHistory, histPrice > 0 {
+            price = histPrice
+            priceAvailable = true
+        } else {
+            price = 0
+            priceAvailable = false
+        }
+        
+        let marketValue = priceAvailable ? quantity * price : nil
+        let averageCost = quantity > 0 ? basis / quantity : 0
+        let unrealizedGain = (marketValue != nil) ? marketValue! - basis : nil
+        
+        // Price history
+        let symbolHistory = stockHistory.filter { $0.symbol == stock.symbol }
+        let latestHistory = symbolHistory
+            .filter { $0.date.string <= todayString() }
+            .sorted { $0.date.string > $1.date.string }
+            .first
+        
+        return StockPosition(
+            stock: stock,
+            accountId: accountId,
+            accountName: accountName,
+            currencyId: currencyId,
+            quantity: quantity,
+            costBasis: basis,
+            averageCost: averageCost,
+            currentPrice: price,
+            priceAvailable: priceAvailable,
+            marketValue: marketValue,
+            unrealizedGain: unrealizedGain,
+            trades: trades,
+            linked: !stockLinks.isEmpty,
+            latestPriceDate: latestHistory?.date,
+            priceHistoryCount: symbolHistory.count
+        )
+    }
+    
+    // MARK: - Asset Position Calculation
+    
+    /// Computes asset current value following MMEX AssetModel::get_data_value_date() logic.
+    static func computeAssetCurrentValue(
+        asset: AssetData,
+        linkIndex: [DataId: [TransactionData]]
+    ) -> Double? {
+        let startStr = asset.startDate.string
+        guard startStr.count >= 10 else { return nil }
+        
+        let storedValue = asset.value
+        guard storedValue > 0 else { return nil }
+        
+        let sign: Double
+        switch asset.change {
+        case .appreciates: sign = 1
+        case .depreciates: sign = -1
+        case .none:        sign = 0
+        }
+        
+        let rate = asset.changeRate
+        let dailyRate = rate / 36500.0  // rate is percentage per year
+        let isLinear = asset.changeMode == .linear
+        
+        func applyChange(value: Double, fromDate: String, toDate: String) -> Double {
+            if sign == 0 || value <= 0 { return value }
+            let days = daysBetween(from: fromDate, to: toDate)
+            if days <= 0 { return value }
+            if isLinear {
+                return value + sign * rate * (Double(days) / 365.0)
+            } else {
+                return value * exp(sign * dailyRate * Double(days))
+            }
+        }
+        
+        let today = todayString()
+        let trxRows = linkIndex[asset.id] ?? []
+        
+        if trxRows.isEmpty {
+            return applyChange(value: storedValue, fromDate: startStr, toDate: today)
+        }
+        
+        // Full simulation with transaction history
+        var costBasis = storedValue
+        var marketValue = storedValue
+        var lastDate = startStr
+        
+        for trx in trxRows {
+            let trxDate = trx.transDate.string
+            guard trxDate.count >= 10 else { continue }
+            
+            if trxDate <= lastDate { continue }
+            marketValue = applyChange(value: marketValue, fromDate: lastDate, toDate: trxDate)
+            lastDate = trxDate
+            
+            let isSelfTransfer = trx.transCode == .transfer && trx.accountId == trx.toAccountId
+            if isSelfTransfer {
+                // Revaluation: use TOTRANSAMOUNT as new value
+                if trx.toTransAmount > 0 {
+                    marketValue = trx.toTransAmount
+                }
+            } else if trx.transCode == .withdrawal {
+                // Acquisition: add to value
+                costBasis += trx.transAmount
+                marketValue += trx.transAmount
+            } else if trx.transCode == .deposit {
+                // Disposal: subtract from value
+                costBasis -= trx.transAmount
+                marketValue -= trx.transAmount
+            }
+        }
+        
+        marketValue = applyChange(value: marketValue, fromDate: lastDate, toDate: today)
+        return max(0, marketValue)
+    }
+    
+    /// Computes a full asset position with activities
+    static func computeAssetPosition(
+        asset: AssetData,
+        accounts: [DataId: AccountData],
+        transactions: [DataId: TransactionData],
+        linkIndex: [DataId: [TransactionData]]
+    ) -> AssetPosition {
+        // Find associated asset account
+        let assetAccount = accounts.values.first { account in
+            account.type == .asset &&
+            account.name.localizedCaseInsensitiveCompare(asset.name) == .orderedSame
+        }
+        
+        let currencyId = asset.currencyId.isVoid
+            ? (assetAccount?.currencyId ?? DataId(1))
+            : asset.currencyId
+        
+        let currentValue = computeAssetCurrentValue(asset: asset, linkIndex: linkIndex)
+        
+        // Build activity list from linked transactions
+        let trxList = linkIndex[asset.id] ?? []
+        let activities = trxList
+            .filter { !$0.deletedTime.isVoid && $0.status != .void }
+            .map { trx in
+                AssetActivity(
+                    transaction: trx,
+                    activityType: AssetActivity.classify(trx),
+                    amount: trx.transAmount,
+                    date: DateString(trx.transDate.string)
+                )
+            }
+            .sorted { $0.transaction.transDate.string > $1.transaction.transDate.string }
+        
+        let netCostBasis = activities
+            .filter { $0.activityType == .acquisition }
+            .reduce(0.0) { $0 + $1.amount }
+            - activities
+                .filter { $0.activityType == .disposal }
+                .reduce(0.0) { $0 + $1.amount }
+        
+        return AssetPosition(
+            asset: asset,
+            accountName: assetAccount?.name,
+            currencyId: currencyId,
+            storedValue: asset.value,
+            currentValue: currentValue,
+            valueChange: asset.change,
+            changeMode: asset.changeMode,
+            changeRate: asset.changeRate,
+            activities: activities,
+            netCostBasis: max(0, netCostBasis)
+        )
+    }
+    
+    // MARK: - Portfolio Summary Computation
+    
+    static func computePortfolioSummary(positions: [StockPosition]) -> PortfolioSummary {
+        let openPositions = positions.filter { $0.quantity > 0 }.count
+        let totalMarketValue = positions.reduce(0.0) { $0 + ($1.marketValue ?? 0) }
+        let totalCostBasis = positions.reduce(0.0) { $0 + $1.costBasis }
+        let totalUnrealizedGain = positions.reduce(0.0) { sum, pos in
+            sum + (pos.unrealizedGain ?? 0)
+        }
+        let withPrices = positions.filter { $0.priceAvailable }.count
+        
+        return PortfolioSummary(
+            totalPositions: positions.count,
+            openPositions: openPositions,
+            totalMarketValue: totalMarketValue,
+            totalCostBasis: totalCostBasis,
+            totalUnrealizedGain: totalUnrealizedGain,
+            positionsWithPrices: withPrices,
+            positionsWithoutPrices: positions.count - withPrices
+        )
+    }
+    
+    // MARK: - Investment Account Summary
+    
+    static func computeInvestmentAccountSummaries(
+        accounts: [DataId: AccountData],
+        positions: [StockPosition],
+        transactionLinks: [TransactionLinkData],
+        transactions: [DataId: TransactionData]
+    ) -> [InvestmentAccountSummary] {
+        let investmentAccounts = accounts.values.filter {
+            $0.type == .investment || $0.type == .shares || $0.type == .asset
+        }
+        
+        return investmentAccounts.map { account in
+            let accountPositions = positions.filter { $0.accountId == account.id }
+            let accountLinks = transactionLinks.filter { link in
+                transactions[link.transId]?.accountId == account.id
+            }
+            
+            return InvestmentAccountSummary(
+                account: account,
+                stockCount: accountPositions.count,
+                totalMarketValue: accountPositions.reduce(0.0) { $0 + $1.displayMarketValue },
+                totalCostBasis: accountPositions.reduce(0.0) { $0 + $1.costBasis },
+                transactionCount: accountLinks.count
+            )
+        }
+        .sorted { $0.account.name < $1.account.name }
+    }
+    
+    // MARK: - Investment Transaction List
+    
+    static func buildInvestmentTransactionList(
+        transactions: [DataId: TransactionData],
+        links: [TransactionLinkData],
+        transactionsById: [DataId: TransactionData],
+        stocksById: [DataId: StockData],
+        assetsById: [DataId: AssetData],
+        shareInfo: [DataId: TransactionShareData]
+    ) -> [InvestmentTransactionEntry] {
+        let entries = links.compactMap { link -> InvestmentTransactionEntry? in
+            guard let trx = transactionsById[link.transId] else { return nil }
+            guard !trx.deletedTime.isVoid && trx.status != .void else { return nil }
+            
+            var stockId: DataId? = nil
+            var stockName: String? = nil
+            var assetId: DataId? = nil
+            var assetName: String? = nil
+            var shareInfoRecord: TransactionShareData? = nil
+            var transType: InvestmentTransactionType = .linked
+            
+            switch link.refType {
+            case .stock:
+                stockId = link.refId
+                stockName = stocksById[link.refId]?.name
+                shareInfoRecord = shareInfo[link.transId]
+                if let share = shareInfoRecord {
+                    transType = share.number > 0 ? .stockBuy : .stockSell
+                }
+            case .asset:
+                assetId = link.refId
+                assetName = assetsById[link.refId]?.name
+                transType = AssetActivity.classify(trx) == .revaluation ? .revaluation : .linked
+            default:
+                break
+            }
+            
+            return InvestmentTransactionEntry(
+                transaction: trx,
+                transType: transType,
+                stockId: stockId,
+                stockName: stockName,
+                assetId: assetId,
+                assetName: assetName,
+                shareInfo: shareInfoRecord
+            )
+        }
+        
+        return entries.sorted { $0.transaction.transDate.string > $1.transaction.transDate.string }
+    }
+    
+    // MARK: - Build Link Index for Assets
+    
+    /// Build asset ID -> sorted transaction list index
+    static func buildAssetLinkIndex(
+        transactions: [DataId: TransactionData],
+        links: [TransactionLinkData]
+    ) -> [DataId: [TransactionData]] {
+        var index: [DataId: [TransactionData]] = [:]
+        
+        for link in links where link.refType == .asset {
+            let key = link.refId
+            if index[key] == nil { index[key] = [] }
+            if let trx = transactions[link.transId],
+               !trx.deletedTime.isVoid, trx.status != .void {
+                index[key]?.append(trx)
+            }
+        }
+        
+        // Sort each asset's transactions by date
+        for key in index.keys {
+            index[key]?.sort { a, b in
+                let dateA = a.transDate.string
+                let dateB = b.transDate.string
+                if dateA == dateB {
+                    return a.id.value < b.id.value
+                }
+                return dateA < dateB
+            }
+        }
+        
+        return index
+    }
+    
+    // MARK: - Build Stock Link Index
+    
+    static func buildStockLinkIndex(
+        transactions: [DataId: TransactionData],
+        links: [TransactionLinkData]
+    ) -> [DataId: [TransactionLinkData]] {
+        var index: [DataId: [TransactionLinkData]] = [:]
+        
+        for link in links where link.refType == .stock {
+            let key = link.refId
+            if index[key] == nil { index[key] = [] }
+            if transactions[link.transId] != nil {
+                index[key]?.append(link)
+            }
+        }
+        
+        return index
+    }
+    
+    // MARK: - Helpers
+    
+    private static func todayString() -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: Date())
+    }
+    
+    private static func daysBetween(from: String, to: String) -> Int {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        guard let fromDate = formatter.date(from: String(from.prefix(10))),
+              let toDate = formatter.date(from: String(to.prefix(10))) else {
+            return 0
+        }
+        let components = Calendar.current.dateComponents([.day], from: fromDate, to: toDate)
+        return components.day ?? 0
+    }
+}

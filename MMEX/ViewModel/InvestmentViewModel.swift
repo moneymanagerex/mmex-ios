@@ -1,0 +1,222 @@
+//
+//  InvestmentViewModel.swift
+//  MMEX
+//
+//  Investment section state management and operations.
+//
+
+import SwiftUI
+import SQLite
+
+@MainActor
+final class InvestmentViewModel: ObservableObject {
+    
+    // MARK: - Published State
+    
+    @Published var stockPositions: [StockPosition] = []
+    @Published var assetPositions: [AssetPosition] = []
+    @Published var portfolioSummary: PortfolioSummary = .empty
+    @Published var investmentAccounts: [InvestmentAccountSummary] = []
+    @Published var investmentTransactions: [InvestmentTransactionEntry] = []
+    
+    @Published var isLoading = false
+    @Published var loadError: String? = nil
+    
+    // Filters
+    @Published var searchText: String = ""
+    @Published var accountFilterId: DataId? = nil
+    @Published var transactionTypeFilter: InvestmentTransactionType? = nil
+    
+    // MARK: - Private Data (raw loaded from DB)
+    
+    private var rawStocks: [DataId: StockData] = [:]
+    private var rawAssets: [DataId: AssetData] = [:]
+    private var rawAccounts: [DataId: AccountData] = [:]
+    private var rawTransactions: [DataId: TransactionData] = [:]
+    private var rawLinks: [TransactionLinkData] = []
+    private var rawShareInfo: [DataId: TransactionShareData] = [:]
+    
+    // MARK: - Load All Investment Data
+    
+    func loadAll(from vm: ViewModel) {
+        isLoading = true
+        loadError = nil
+        
+        guard let db = vm.db else {
+            isLoading = false
+            return
+        }
+        
+        // Load stocks
+        let stockRepo = StockRepository(db: db)
+        let stocks: [StockData] = stockRepo.select(from: StockRepository.table) ?? []
+        rawStocks = Dictionary(uniqueKeysWithValues: stocks.map { ($0.id, $0) })
+        
+        // Load assets
+        let assetRepo = AssetRepository(db: db)
+        let assets: [AssetData] = assetRepo.select(from: AssetRepository.table) ?? []
+        rawAssets = Dictionary(uniqueKeysWithValues: assets.map { ($0.id, $0) })
+        
+        // Load accounts
+        let accountRepo = AccountRepository(db: db)
+        let accounts: [AccountData] = accountRepo.select(from: AccountRepository.table) ?? []
+        rawAccounts = Dictionary(uniqueKeysWithValues: accounts.map { ($0.id, $0) })
+        
+        // Load transactions (non-deleted)
+        let transRepo = TransactionRepository(db: db)
+        let trans: [TransactionData] = transRepo.select(
+            from: TransactionRepository.table.filter(
+                TransactionRepository.col_deletedTime == nil || TransactionRepository.col_deletedTime == ""
+            )
+        ) ?? []
+        rawTransactions = Dictionary(uniqueKeysWithValues: trans.map { ($0.id, $0) })
+        
+        // Load transaction links
+        let linkRepo = TransactionLinkRepository(db: db)
+        rawLinks = linkRepo.load() ?? []
+        
+        // Load share info
+        let shareRepo = TransactionShareRepository(db: db)
+        let shares: [TransactionShareData] = shareRepo.load() ?? []
+        rawShareInfo = Dictionary(uniqueKeysWithValues: shares.map { ($0.transId, $0) })
+        
+        // Load stock history
+        let histRepo = StockHistoryRepository(db: db)
+        let history: [StockHistoryData] = histRepo.select(from: StockHistoryRepository.table) ?? []
+        rawStockHistoryArray = history
+        
+        computePositions()
+        isLoading = false
+    }
+    
+    private var rawStockHistoryArray: [StockHistoryData] = []
+    
+    // MARK: - Compute Positions
+    
+    private func computePositions() {
+        // Build link indexes
+        let stockLinkIndex = InvestmentCalculator.buildStockLinkIndex(
+            transactions: rawTransactions,
+            links: rawLinks
+        )
+        let assetLinkIndex = InvestmentCalculator.buildAssetLinkIndex(
+            transactions: rawTransactions,
+            links: rawLinks
+        )
+        
+        // Compute stock positions
+        stockPositions = rawStocks.values.map { stock in
+            let stockLinks = stockLinkIndex[stock.id] ?? []
+            return InvestmentCalculator.computeStockPosition(
+                stock: stock,
+                links: stockLinks,
+                transactions: rawTransactions,
+                shareInfo: rawShareInfo,
+                accountById: rawAccounts,
+                stockHistory: rawStockHistoryArray
+            )
+        }.sorted { $0.stock.name < $1.stock.name }
+        
+        // Compute asset positions
+        assetPositions = rawAssets.values.map { asset in
+            InvestmentCalculator.computeAssetPosition(
+                asset: asset,
+                accounts: rawAccounts,
+                transactions: rawTransactions,
+                linkIndex: assetLinkIndex
+            )
+        }.sorted { $0.asset.name < $1.asset.name }
+        
+        // Compute portfolio summary
+        portfolioSummary = InvestmentCalculator.computePortfolioSummary(positions: stockPositions)
+        
+        // Compute investment account summaries
+        investmentAccounts = InvestmentCalculator.computeInvestmentAccountSummaries(
+            accounts: rawAccounts,
+            positions: stockPositions,
+            transactionLinks: rawLinks,
+            transactions: rawTransactions
+        )
+        
+        // Build investment transaction list
+        investmentTransactions = InvestmentCalculator.buildInvestmentTransactionList(
+            transactions: rawTransactions,
+            links: rawLinks,
+            transactionsById: rawTransactions,
+            stocksById: rawStocks,
+            assetsById: rawAssets,
+            shareInfo: rawShareInfo
+        )
+    }
+    
+    // MARK: - Filtered Results
+    
+    var filteredPositions: [StockPosition] {
+        var result = stockPositions
+        
+        if let accountId = accountFilterId {
+            result = result.filter { $0.accountId == accountId }
+        }
+        if !searchText.isEmpty {
+            let query = searchText.lowercased()
+            result = result.filter { pos in
+                pos.stock.name.lowercased().contains(query) ||
+                pos.stock.symbol.lowercased().contains(query) ||
+                pos.accountName.lowercased().contains(query)
+            }
+        }
+        
+        return result
+    }
+    
+    var filteredAssets: [AssetPosition] {
+        var result = assetPositions
+        
+        if !searchText.isEmpty {
+            let query = searchText.lowercased()
+            result = result.filter { pos in
+                pos.asset.name.lowercased().contains(query) ||
+                pos.asset.type.rawValue.lowercased().contains(query) ||
+                (pos.accountName?.lowercased().contains(query) ?? false)
+            }
+        }
+        
+        return result
+    }
+    
+    var filteredTransactions: [InvestmentTransactionEntry] {
+        var result = investmentTransactions
+        
+        if let type = transactionTypeFilter {
+            result = result.filter { $0.transType == type }
+        }
+        if !searchText.isEmpty {
+            let query = searchText.lowercased()
+            result = result.filter { entry in
+                entry.displayName.lowercased().contains(query) ||
+                (entry.stockName?.lowercased().contains(query) ?? false) ||
+                (entry.assetName?.lowercased().contains(query) ?? false)
+            }
+        }
+        
+        return result
+    }
+    
+    // MARK: - Detail Views
+    
+    func positionForStock(_ stockId: DataId) -> StockPosition? {
+        stockPositions.first { $0.id == stockId }
+    }
+    
+    func positionForAsset(_ assetId: DataId) -> AssetPosition? {
+        assetPositions.first { $0.id == assetId }
+    }
+    
+    func transactionsForStock(_ stockId: DataId) -> [TradeRecord] {
+        positionForStock(stockId)?.trades ?? []
+    }
+    
+    func transactionsForAsset(_ assetId: DataId) -> [AssetActivity] {
+        positionForAsset(assetId)?.activities ?? []
+    }
+}

@@ -13,5 +13,5 @@ class Preference: ObservableObject {
     @Published var track : TrackPreference = .init(prefix: "track.")
     @Published var symbol: Name2Symbol     = .init(prefix: "symbol.")
 
-    static let selectedTab = 1
+    static let selectedTab = 0
 }

@@ -45,6 +45,12 @@ struct ManageView: View {
                     count: vm.accountList.count
                 ) }
                 NavigationLink(
+                    destination: InvestmentView()
+                ) { pref.theme.group.manageItem(
+                    nameView: { Text("Investments") },
+                    count: vm.stockList.count
+                ) }
+                NavigationLink(
                     destination: AssetListView()
                 ) { pref.theme.group.manageItem(
                     nameView: { Text(AssetData.dataName.1) },

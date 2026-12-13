@@ -15,6 +15,7 @@ struct ContentView: View {
 
     enum ScreenshotScreen: String {
         case overview
+        case investment
         case journal
         case insights
         case enter
@@ -305,8 +306,7 @@ struct ContentView: View {
         } else {
             TabView(selection: $selectedTab) {
                 overviewTab()
-                // journalTab()
-                // insightsTab()
+                investmentTab()
                 enterTab()
                 manageTab()
                 settingsTab()
@@ -386,6 +386,9 @@ struct ContentView: View {
             case .overview:
                 OverviewView()
                     .navigationBarTitle("Overview", displayMode: .inline)
+            case .investment:
+                InvestmentView()
+                    .navigationBarTitle("Investments", displayMode: .inline)
             case .journal:
                 JournalView()
                     .navigationBarTitle("Journal", displayMode: .inline)
@@ -420,6 +423,16 @@ struct ContentView: View {
             pref.theme.tab.iconText(icon: "house.fill", text: "Overview")
         }
         .tag(0)
+    }
+
+    private func investmentTab() -> some View {
+        NavigationStack {
+            InvestmentView()
+        }
+        .tabItem {
+            pref.theme.tab.iconText(icon: "chart.line.uptrend.xyaxis", text: "Invest")
+        }
+        .tag(1)
     }
 
     private func journalTab() -> some View {
@@ -714,6 +727,7 @@ struct SidebarView: View {
 
     private let selectableTabs: [(tab: Int, title: String, systemImage: String)] = [
         (0, "Overview", "house.fill"),
+        (1, "Investments", "chart.line.uptrend.xyaxis"),
         (3, "Manage", "folder"),
         (4, "Settings", "gearshape")
     ]
@@ -805,8 +819,8 @@ struct TabContentView: View {
                 OverviewView()
                     .navigationBarTitle("Overview", displayMode: .inline)
             case 1:
-                InsightsView()
-                    .navigationBarTitle("Insights", displayMode: .inline)
+                InvestmentView()
+                    .navigationBarTitle("Investments", displayMode: .inline)
             case 2:
                 EnterView(selectedTab: $selectedTab)
                     .navigationBarTitle("Enter", displayMode: .inline)
