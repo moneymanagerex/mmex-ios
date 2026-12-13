@@ -20,9 +20,20 @@ struct AssetDetailView: View {
                 VStack(spacing: 8) {
                     HStack {
                         VStack(alignment: .leading) {
-                            Text(position.asset.name)
-                                .font(.title3)
-                                .fontWeight(.semibold)
+                            HStack(spacing: 6) {
+                                Text(position.asset.name)
+                                    .font(.title3)
+                                    .fontWeight(.semibold)
+                                if position.isOrphan {
+                                    Text("Orphan")
+                                        .font(.caption2)
+                                        .foregroundColor(.orange)
+                                        .padding(.horizontal, 5)
+                                        .padding(.vertical, 2)
+                                        .background(Color.orange.opacity(0.15))
+                                        .cornerRadius(4)
+                                }
+                            }
                             Text(position.asset.type.rawValue)
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
@@ -262,12 +273,7 @@ struct AssetActivityRow: View {
     // MARK: - Computed Properties
     
     private var activityTypeLabel: String {
-        switch activity.activityType {
-        case .acquisition:  "Acquire"
-        case .disposal:     "Dispose"
-        case .revaluation:  "Revalue"
-        case .other:        "Transfer"
-        }
+        activity.activityType.label
     }
     
     private var activityIcon: String {
