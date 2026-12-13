@@ -69,7 +69,7 @@ struct TradeRecord: Identifiable {
     }
     
     var isValid: Bool {
-        !transaction.deletedTime.isVoid && transaction.status != .void
+        transaction.deletedTime.string.isEmpty && transaction.status != .void
     }
 }
 

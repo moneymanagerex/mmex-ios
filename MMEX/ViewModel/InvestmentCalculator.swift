@@ -239,7 +239,7 @@ struct InvestmentCalculator {
         // Build activity list from linked transactions
         let trxList = linkIndex[asset.id] ?? []
         let activities = trxList
-            .filter { !$0.deletedTime.isVoid && $0.status != .void }
+            .filter { $0.deletedTime.string.isEmpty && $0.status != .void }
             .map { trx in
                 AssetActivity(
                     transaction: trx,
@@ -350,7 +350,7 @@ struct InvestmentCalculator {
     ) -> [InvestmentTransactionEntry] {
         let entries = links.compactMap { link -> InvestmentTransactionEntry? in
             guard let trx = transactionsById[link.transId] else { return nil }
-            guard !trx.deletedTime.isVoid && trx.status != .void else { return nil }
+            guard trx.deletedTime.string.isEmpty && trx.status != .void else { return nil }
             
             var stockId: DataId? = nil
             var stockName: String? = nil
@@ -412,7 +412,7 @@ struct InvestmentCalculator {
                       link.id.value, link.transId.value, link.refId.value)
                 continue
             }
-            if trx.deletedTime.isVoid || trx.status == .void {
+            if !trx.deletedTime.string.isEmpty || trx.status == .void {
                 skippedDeleted += 1
                 NSLog("[Investment] buildAssetLinkIndex: SKIP deleted linkId=%d transId=%d deletedTime='%@' status=%d",
                       link.id.value, link.transId.value, trx.deletedTime.string, trx.status.rawValue)

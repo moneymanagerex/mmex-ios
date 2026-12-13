@@ -245,7 +245,7 @@ struct InvestmentAccountDetailView: View {
     
     private var cashFromTransactions: Double {
         let trans = vm.transactionList.data.readyValue?.values.filter {
-            $0.accountId == accountId && !$0.deletedTime.isVoid
+            $0.accountId == accountId && $0.deletedTime.string.isEmpty
         } ?? []
         
         return trans.reduce(0.0) { sum, t in
