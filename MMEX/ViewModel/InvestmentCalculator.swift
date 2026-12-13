@@ -387,7 +387,13 @@ struct InvestmentCalculator {
             case .asset:
                 assetId = link.refId
                 assetName = assetsById[link.refId]?.name
-                transType = AssetActivity.classify(trx) == .revaluation ? .revaluation : .linked
+                let activityType = AssetActivity.classify(trx)
+                switch activityType {
+                case .acquisition: transType = .assetBuy
+                case .disposal:    transType = .assetSell
+                case .revaluation: transType = .revaluation
+                case .other:       transType = .linked
+                }
             default:
                 break
             }
