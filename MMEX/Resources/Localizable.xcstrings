@@ -2750,6 +2750,9 @@
         }
       }
     },
+    "Batch Apply" : {
+
+    },
     "BETA" : {
 
     },
@@ -15248,6 +15251,9 @@
         }
       }
     },
+    "Skip All" : {
+
+    },
     "Skipped to next occurrence" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -18053,6 +18059,9 @@
         }
       }
     },
+    "Use Local for All" : {
+
+    },
     "Use Server" : {
       "localizations" : {
         "zh-Hans" : {
@@ -18062,6 +18071,9 @@
           }
         }
       }
+    },
+    "Use Server for All" : {
+
     },
     "Used for your first account and overall totals." : {
       "localizations" : {
