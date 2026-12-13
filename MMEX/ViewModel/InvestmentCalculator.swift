@@ -408,20 +408,29 @@ struct InvestmentCalculator {
             if index[key] == nil { index[key] = [] }
             guard let trx = transactions[link.transId] else {
                 skippedNoTrx += 1
+                NSLog("[Investment] buildAssetLinkIndex: SKIP noTrx linkId=%d transId=%d refId=%d",
+                      link.id.value, link.transId.value, link.refId.value)
                 continue
             }
             if trx.deletedTime.isVoid || trx.status == .void {
                 skippedDeleted += 1
+                NSLog("[Investment] buildAssetLinkIndex: SKIP deleted linkId=%d transId=%d deletedTime='%@' status=%d",
+                      link.id.value, link.transId.value, trx.deletedTime.string, trx.status.rawValue)
                 continue
             }
             if trx.transDate.string.prefix(10) > today {
                 skippedFuture += 1
+                NSLog("[Investment] buildAssetLinkIndex: SKIP future linkId=%d transId=%d date='%@' today='%@'",
+                      link.id.value, link.transId.value, String(trx.transDate.string.prefix(10)), today)
                 continue
             }
             index[key]?.append(trx)
             added += 1
+            NSLog("[Investment] buildAssetLinkIndex: ADD linkId=%d transId=%d refId=%d date='%@'",
+                  link.id.value, link.transId.value, link.refId.value, String(trx.transDate.string.prefix(10)))
         }
-        NSLog("[Investment] buildAssetLinkIndex: added=%d skippedNoTrx=%d skippedDeleted=%d skippedFuture=%d", added, skippedNoTrx, skippedDeleted, skippedFuture)
+        NSLog("[Investment] buildAssetLinkIndex SUMMARY: added=%d skippedNoTrx=%d skippedDeleted=%d skippedFuture=%d totalAssetLinks=%d",
+              added, skippedNoTrx, skippedDeleted, skippedFuture, links.filter { $0.refType == .asset }.count)
         
         // Sort each asset's transactions by date
         for key in index.keys {
