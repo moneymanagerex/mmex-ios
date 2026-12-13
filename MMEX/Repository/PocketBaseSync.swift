@@ -58,7 +58,7 @@ struct PocketBaseSyncReport: Sendable {
     fileprivate(set) var unsupportedCollections = [
         "BILLSDEPOSITS_V1", "BUDGETYEAR_V1", "BUDGETTABLE_V1", "BUDGETSPLITTRANSACTIONS_V1",
         "TAG_V1", "TAGLINK_V1", "ATTACHMENT_V1", "CUSTOMFIELD_V1", "CUSTOMFIELDDATA_V1",
-        "TRANSLINK_V1", "SHAREINFO_V1", "STOCKHISTORY_V1", "REPORT_V1", "SETTING_V1", "USAGE_V1",
+        "REPORT_V1", "SETTING_V1", "USAGE_V1",
         "INFOTABLE_V1"
     ]
     fileprivate(set) var issues: [PocketBaseSyncIssue] = []
@@ -351,16 +351,19 @@ private enum PBFinanceSchema {
               integerFields: ["TRANSID", "ACCOUNTID", "TOACCOUNTID", "PAYEEID", "CATEGID", "FOLLOWUPID", "COLOR"], stringFields: ["TRANSCODE", "STATUS", "TRANSACTIONNUMBER", "NOTES", "TRANSDATE", "LASTUPDATEDTIME", "DELETEDTIME"], dependencies: ["ACCOUNTLIST_V1", "PAYEE_V1", "CATEGORY_V1"]),
         .init(name: "SPLITTRANSACTIONS_V1", primaryKey: "SPLITTRANSID",
               fields: ["SPLITTRANSID", "TRANSID", "CATEGID", "SPLITTRANSAMOUNT", "NOTES"],
-              integerFields: ["SPLITTRANSID", "TRANSID", "CATEGID"], stringFields: ["NOTES"], dependencies: ["CHECKINGACCOUNT_V1", "CATEGORY_V1"])
-    ]
-
-    static let protectedCollections: [PBCollection] = [
+              integerFields: ["SPLITTRANSID", "TRANSID", "CATEGID"], stringFields: ["NOTES"], dependencies: ["CHECKINGACCOUNT_V1", "CATEGORY_V1"]),
         .init(name: "TRANSLINK_V1", primaryKey: "TRANSLINKID",
               fields: ["TRANSLINKID", "CHECKINGACCOUNTID", "LINKTYPE", "LINKRECORDID"],
               integerFields: ["TRANSLINKID", "CHECKINGACCOUNTID", "LINKRECORDID"], stringFields: ["LINKTYPE"], dependencies: []),
         .init(name: "SHAREINFO_V1", primaryKey: "SHAREINFOID",
               fields: ["SHAREINFOID", "CHECKINGACCOUNTID", "SHARENUMBER", "SHAREPRICE", "SHARECOMMISSION", "SHARELOT"],
-              integerFields: ["SHAREINFOID", "CHECKINGACCOUNTID"], stringFields: ["SHARELOT"], dependencies: []),
+              integerFields: ["SHAREINFOID", "CHECKINGACCOUNTID", "SHARELOT"], stringFields: [], dependencies: ["CHECKINGACCOUNT_V1"]),
+        .init(name: "STOCKHISTORY_V1", primaryKey: "HISTID",
+              fields: ["HISTID", "SYMBOL", "DATE", "VALUE", "UPDTYPE"],
+              integerFields: ["HISTID", "UPDTYPE"], stringFields: ["SYMBOL", "DATE"], dependencies: [])
+    ]
+
+    static let protectedCollections: [PBCollection] = [
         .init(name: "ATTACHMENT_V1", primaryKey: "ATTACHMENTID",
               fields: ["ATTACHMENTID", "REFTYPE", "REFID", "DESCRIPTION", "FILENAME"],
               integerFields: ["ATTACHMENTID", "REFID"], stringFields: ["REFTYPE", "DESCRIPTION", "FILENAME"], dependencies: []),
@@ -905,16 +908,12 @@ final class PocketBaseSyncService {
             (remote["SPLITTRANSACTIONS_V1"] ?? [:]).values.compactMap { $0.fields["TRANSID"]?.integerValue }
         )
         let linkedTransactionIDs = Set(
-            (local["TRANSLINK_V1"] ?? [:]).values.compactMap { $0["CHECKINGACCOUNTID"]?.integerValue }
-        ).union((remote["TRANSLINK_V1"] ?? [:]).values.compactMap { $0.fields["CHECKINGACCOUNTID"]?.integerValue })
-            .union((local["SHAREINFO_V1"] ?? [:]).values.compactMap { $0["CHECKINGACCOUNTID"]?.integerValue })
-            .union((remote["SHAREINFO_V1"] ?? [:]).values.compactMap { $0.fields["CHECKINGACCOUNTID"]?.integerValue })
-            .union((local["ATTACHMENT_V1"] ?? [:]).values.compactMap {
+            (local["ATTACHMENT_V1"] ?? [:]).values.compactMap {
                 $0["REFTYPE"]?.stringValue == "Transaction" ? $0["REFID"]?.integerValue : nil
-            })
-            .union((remote["ATTACHMENT_V1"] ?? [:]).values.compactMap {
-                $0.fields["REFTYPE"]?.stringValue == "Transaction" ? $0.fields["REFID"]?.integerValue : nil
-            })
+            }
+        ).union((remote["ATTACHMENT_V1"] ?? [:]).values.compactMap {
+            $0.fields["REFTYPE"]?.stringValue == "Transaction" ? $0.fields["REFID"]?.integerValue : nil
+        })
             .union((local["TAGLINK_V1"] ?? [:]).values.compactMap {
                 $0["REFTYPE"]?.stringValue == RefType.transaction.rawValue ? $0["REFID"]?.integerValue : nil
             })
@@ -948,8 +947,6 @@ final class PocketBaseSyncService {
         let remoteSplits = remote["SPLITTRANSACTIONS_V1"] ?? [:]
         let localParents = local["CHECKINGACCOUNT_V1"] ?? [:]
         let remoteParents = remote["CHECKINGACCOUNT_V1"] ?? [:]
-        let shareIDs = Set((local["SHAREINFO_V1"] ?? [:]).values.compactMap { $0["SHAREINFOID"]?.integerValue })
-            .union((remote["SHAREINFO_V1"] ?? [:]).values.compactMap { $0.fields["SHAREINFOID"]?.integerValue })
         let splitFieldIDs = Set((local["CUSTOMFIELD_V1"] ?? [:]).values.compactMap {
             $0["REFTYPE"]?.stringValue == RefType.transactionSplit.rawValue ? $0["FIELDID"]?.integerValue : nil
         }).union((remote["CUSTOMFIELD_V1"] ?? [:]).values.compactMap {
@@ -985,9 +982,9 @@ final class PocketBaseSyncService {
                 workingReport.protectedSplitTransactions += 1
                 workingReport.addIssue(reason, collection: "CHECKINGACCOUNT_V1", businessId: id)
             }
-            if parentID <= 0 || shareIDs.contains(parentID) || protectedTransactionIDs.contains(parentID) ||
+            if parentID <= 0 || protectedTransactionIDs.contains(parentID) ||
                 splitIDs.contains(where: linkedSplitIDs.contains) {
-                protect("Split group has investment, attachment, tag or custom-field links and cannot be synchronized independently.")
+                protect("Split group has attachment, tag or custom-field links and cannot be synchronized independently.")
                 continue
             }
             if (!localGroup.isEmpty && localParent == nil) || (!remoteGroup.isEmpty && remoteParent == nil) {
@@ -1232,6 +1229,10 @@ final class PocketBaseSyncService {
             case "SPLITTRANSACTIONS_V1":
                 add("TRANSID", "CHECKINGACCOUNT_V1")
                 add("CATEGID", "CATEGORY_V1")
+            case "TRANSLINK_V1":
+                add("CHECKINGACCOUNTID", "CHECKINGACCOUNT_V1")
+            case "SHAREINFO_V1":
+                add("CHECKINGACCOUNTID", "CHECKINGACCOUNT_V1")
             default: break
             }
             return result
