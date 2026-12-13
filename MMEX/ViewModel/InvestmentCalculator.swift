@@ -59,7 +59,7 @@ struct InvestmentCalculator {
         var quantity: Double
         var basis: Double
         
-        if !stockLinks.isEmpty {
+        if !stockLinks.isEmpty && !validTrades.isEmpty {
             // Use linked trades to compute holdings
             quantity = 0
             basis = 0
@@ -82,7 +82,7 @@ struct InvestmentCalculator {
                 if basis < 0 { basis = 0 }
             }
         } else {
-            // Legacy position (no linked trades): use stored values
+            // Legacy position (no linked trades or no valid share info): use stored values
             quantity = stock.numShares
             if stock.purchaseValue > 0 {
                 basis = stock.purchaseValue
