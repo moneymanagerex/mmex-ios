@@ -2750,6 +2750,9 @@
         }
       }
     },
+    "BETA" : {
+
+    },
     "Budget vs Actual" : {
       "localizations" : {
         "es" : {
@@ -12951,6 +12954,9 @@
         }
       }
     },
+    "PocketBase Sync" : {
+
+    },
     "Portfolio Performance" : {
 
     },
@@ -16224,6 +16230,9 @@
           }
         }
       }
+    },
+    "Sync your database with a PocketBase server to access it across devices." : {
+
     },
     "Synchronization" : {
       "localizations" : {
