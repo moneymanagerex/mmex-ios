@@ -1535,6 +1535,9 @@
     "Activity" : {
 
     },
+    "Activity (%lld)" : {
+
+    },
     "Activity History (%lld)" : {
 
     },
@@ -1927,9 +1930,6 @@
           }
         }
       }
-    },
-    "All Investment Accounts" : {
-
     },
     "All Time" : {
       "extractionState" : "stale",
@@ -2470,6 +2470,9 @@
         }
       }
     },
+    "Asset Account" : {
+
+    },
     "Asset Accounts" : {
 
     },
@@ -2480,6 +2483,9 @@
 
     },
     "Asset Information" : {
+
+    },
+    "Asset Value" : {
 
     },
     "Asset:" : {
@@ -8189,9 +8195,6 @@
         }
       }
     },
-    "Full Transaction History" : {
-
-    },
     "Gain %" : {
 
     },
@@ -11613,6 +11616,12 @@
         }
       }
     },
+    "No activity" : {
+
+    },
+    "No assets in this account" : {
+
+    },
     "No budgets defined for the current period." : {
       "localizations" : {
         "es" : {
@@ -13288,9 +13297,6 @@
           }
         }
       }
-    },
-    "Recent Activity" : {
-
     },
     "Recent Activity (%lld)" : {
 
