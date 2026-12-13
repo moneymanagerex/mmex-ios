@@ -100,18 +100,16 @@ struct InvestmentCalculator {
             .price
         
         let price: Double
-        let priceAvailable: Bool
         
-        if storedPrice > 0 {
+        // Align with Web: stored price (>= 0) takes priority, otherwise use history value
+        if storedPrice >= 0 && storedPrice.isFinite {
             price = storedPrice
-            priceAvailable = true
-        } else if let histPrice = priceFromHistory, histPrice > 0 {
+        } else if let histPrice = priceFromHistory, histPrice.isFinite {
             price = histPrice
-            priceAvailable = true
         } else {
             price = 0
-            priceAvailable = false
         }
+        let priceAvailable = price.isFinite && price >= 0
         
         let marketValue = priceAvailable ? quantity * price : nil
         let averageCost = quantity > 0 ? basis / quantity : 0
@@ -154,7 +152,7 @@ struct InvestmentCalculator {
         guard startStr.count >= 10 else { return nil }
         
         let storedValue = asset.value
-        guard storedValue > 0 else { return nil }
+        guard storedValue.isFinite else { return nil }
         
         let sign: Double
         switch asset.change {
@@ -400,11 +398,13 @@ struct InvestmentCalculator {
     ) -> [DataId: [TransactionData]] {
         var index: [DataId: [TransactionData]] = [:]
         
+        let today = todayString()
         for link in links where link.refType == .asset {
             let key = link.refId
             if index[key] == nil { index[key] = [] }
             if let trx = transactions[link.transId],
-               !trx.deletedTime.isVoid, trx.status != .void {
+               !trx.deletedTime.isVoid, trx.status != .void,
+               trx.transDate.string <= today {
                 index[key]?.append(trx)
             }
         }
