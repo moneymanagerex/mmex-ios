@@ -96,6 +96,23 @@ struct PocketBaseView: View {
     var body: some View {
         Form {
             Section {
+                HStack {
+                    Text("PocketBase Sync")
+                        .font(.headline)
+                    Text("BETA")
+                        .font(.caption2)
+                        .fontWeight(.bold)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.orange.opacity(0.15))
+                        .foregroundColor(.orange)
+                        .clipShape(Capsule())
+                }
+                Text("Sync your database with a PocketBase server to access it across devices.")
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
+            Section {
                 TextField("Server URL", text: $server)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)

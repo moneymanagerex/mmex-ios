@@ -600,16 +600,6 @@
         }
       }
     },
-    "%lld investment account%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld investment account%2$@"
-          }
-        }
-      }
-    },
     "%lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -624,9 +614,6 @@
 
     },
     "%lld securities" : {
-
-    },
-    "%lld transactions" : {
 
     },
     "%lld txns" : {

@@ -357,7 +357,7 @@ private enum PBFinanceSchema {
               integerFields: ["TRANSLINKID", "CHECKINGACCOUNTID", "LINKRECORDID"], stringFields: ["LINKTYPE"], dependencies: []),
         .init(name: "SHAREINFO_V1", primaryKey: "SHAREINFOID",
               fields: ["SHAREINFOID", "CHECKINGACCOUNTID", "SHARENUMBER", "SHAREPRICE", "SHARECOMMISSION", "SHARELOT"],
-              integerFields: ["SHAREINFOID", "CHECKINGACCOUNTID", "SHARELOT"], stringFields: [], dependencies: ["CHECKINGACCOUNT_V1"]),
+              integerFields: ["SHAREINFOID", "CHECKINGACCOUNTID"], stringFields: ["SHARELOT"], dependencies: ["CHECKINGACCOUNT_V1"]),
         .init(name: "STOCKHISTORY_V1", primaryKey: "HISTID",
               fields: ["HISTID", "SYMBOL", "DATE", "VALUE", "UPDTYPE"],
               integerFields: ["HISTID", "UPDTYPE"], stringFields: ["SYMBOL", "DATE"], dependencies: [])

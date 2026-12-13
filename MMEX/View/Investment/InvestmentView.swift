@@ -22,7 +22,7 @@ struct InvestmentView: View {
                 disconnectedState
             }
         }
-        .navigationTitle("Investments")
+
         .onAppear {
             invVM.loadAll(from: vm)
         }
