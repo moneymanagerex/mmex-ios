@@ -166,7 +166,7 @@ struct InvestmentCalculator {
         let isLinear = asset.changeMode == .linear
         
         func applyChange(value: Double, fromDate: String, toDate: String) -> Double {
-            if sign == 0 || value <= 0 { return value }
+            if sign == 0 || !value.isFinite || value == 0 { return value }
             let days = daysBetween(from: fromDate, to: toDate)
             if days <= 0 { return value }
             if isLinear {
@@ -183,37 +183,47 @@ struct InvestmentCalculator {
             return applyChange(value: storedValue, fromDate: startStr, toDate: today)
         }
         
-        // Full simulation with transaction history
-        var costBasis = storedValue
-        var marketValue = storedValue
-        var lastDate = startStr
+        // Full simulation following MMEX AssetModel::get_data_value_date():
+        // When transactions exist, balance starts at 0 (storedValue is NOT used as base
+        // because MMEX update_asset_value() keeps VALUE synced with linked transactions).
+        // Value change only applies from the first transaction date forward.
+        var costBasis = 0.0
+        var marketValue = 0.0
+        var lastDate: String? = nil
         
         for trx in trxRows {
             let trxDate = String(trx.transDate.string.prefix(10)) // date part only
             guard trxDate.count >= 10 else { continue }
             
-            if trxDate <= lastDate { continue }
-            marketValue = applyChange(value: marketValue, fromDate: lastDate, toDate: trxDate)
-            lastDate = trxDate
+            if let last = lastDate {
+                if trxDate > last {
+                    marketValue = applyChange(value: marketValue, fromDate: last, toDate: trxDate)
+                    lastDate = trxDate
+                }
+            } else {
+                lastDate = trxDate
+            }
             
             let isSelfTransfer = trx.transCode == .transfer && trx.accountId == trx.toAccountId
             if isSelfTransfer {
                 // Revaluation: use TOTRANSAMOUNT as new value
-                if trx.toTransAmount > 0 {
+                if trx.toTransAmount.isFinite {
                     marketValue = trx.toTransAmount
                 }
             } else if trx.transCode == .withdrawal {
-                // Acquisition: add to value
+                // Withdrawal from checking → money flows into asset
                 costBasis += trx.transAmount
                 marketValue += trx.transAmount
             } else if trx.transCode == .deposit {
-                // Disposal: subtract from value
+                // Deposit to checking → money flows out of asset
                 costBasis -= trx.transAmount
                 marketValue -= trx.transAmount
             }
         }
         
-        marketValue = applyChange(value: marketValue, fromDate: lastDate, toDate: today)
+        if let last = lastDate {
+            marketValue = applyChange(value: marketValue, fromDate: last, toDate: today)
+        }
         return max(0, marketValue)
     }
     
