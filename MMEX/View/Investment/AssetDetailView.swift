@@ -183,8 +183,6 @@ struct AssetActivityRow: View {
         case .acquisition:  "plus.circle.fill"
         case .disposal:     "minus.circle.fill"
         case .revaluation: "arrow.triangle.2.circlepath"
-        case .dividend:     "dollarsign.circle.fill"
-        case .capitalGain:  "chart.line.uptrend.xyaxis"
         case .other:        "doc.fill"
         }
     }
@@ -194,8 +192,6 @@ struct AssetActivityRow: View {
         case .acquisition:  .red
         case .disposal:     .green
         case .revaluation: .blue
-        case .dividend:     .purple
-        case .capitalGain:  .orange
         case .other:        .secondary
         }
     }

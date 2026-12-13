@@ -460,7 +460,6 @@ struct InvestmentTypeFilterBar: View {
         (.stockSell, "Sell"),
         (.assetBuy, "Acquire"),
         (.assetSell, "Dispose"),
-        (.dividend, "Dividend"),
         (.revaluation, "Reval")
     ]
     

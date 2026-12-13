@@ -151,7 +151,6 @@ struct InvestmentTransactionEntryRow: View {
         case .stockBuy, .assetBuy: pref.theme.expenseColor
         case .stockSell, .assetSell: pref.theme.incomeColor
         case .revaluation: .blue
-        case .dividend, .capitalGain: .purple
         case .linked: .secondary
         }
     }
@@ -181,8 +180,6 @@ extension InvestmentTransactionType {
         case .stockSell:   "Sell"
         case .assetBuy:    "Acquire"
         case .assetSell:   "Dispose"
-        case .dividend:    "Dividend"
-        case .capitalGain: "Cap Gain"
         case .revaluation: "Reval"
         case .linked:      "Linked"
         }

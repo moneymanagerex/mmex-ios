@@ -1,0 +1,26 @@
+
+# 2026-12-01 13:16:06.592158
++Y
+
+# 2026-12-01 13:16:26.628349
++go throug the code and figure out a solution to integrate PocketBase?
+
+# 2026-12-01 13:18:09.924241
++S
+
+# 2026-12-01 13:21:41.060525
++still a local first app while have an opition to sync data to remote pocketbase. that's all for the first stage.
+
+# 2026-12-01 13:22:05.754303
++N
+
+# 2026-12-01 13:25:37.706865
++1. majoyly is a manul sync (both push and pull). 
++2. new a feature. it is still a local first ios app.
++3. we do. release refer to ../web-money-manager-ex/
++4. auth is required, typically it is a self-hosted instance from end user
++5. keep local ,remote or skip, we leave three options to end users
++6. either is ok. your call
+
+# 2026-12-01 13:35:52.668096
++/exit

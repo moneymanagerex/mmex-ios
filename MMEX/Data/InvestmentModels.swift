@@ -124,8 +124,6 @@ struct StockPosition: Identifiable {
 enum AssetActivityType: String {
     case acquisition  = "Acquisition"
     case disposal     = "Disposal"
-    case dividend     = "Dividend"
-    case capitalGain  = "Capital Gain"
     case revaluation  = "Revaluation"
     case other        = "Other"
 }
@@ -230,8 +228,6 @@ enum InvestmentTransactionType: String {
     case stockSell    = "Stock Sell"
     case assetBuy     = "Asset Acquisition"
     case assetSell    = "Asset Disposal"
-    case dividend     = "Dividend"
-    case capitalGain  = "Capital Gain"
     case revaluation  = "Revaluation"
     case linked       = "Linked Transaction"
 }
