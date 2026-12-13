@@ -275,23 +275,34 @@ struct InvestmentCalculator {
     
     // MARK: - Portfolio Summary Computation
     
-    static func computePortfolioSummary(positions: [StockPosition]) -> PortfolioSummary {
-        let openPositions = positions.filter { $0.quantity > 0 }.count
-        let totalMarketValue = positions.reduce(0.0) { $0 + ($1.marketValue ?? 0) }
-        let totalCostBasis = positions.reduce(0.0) { $0 + $1.costBasis }
-        let totalUnrealizedGain = positions.reduce(0.0) { sum, pos in
-            sum + (pos.unrealizedGain ?? 0)
-        }
-        let withPrices = positions.filter { $0.priceAvailable }.count
+    static func computePortfolioSummary(
+        stockPositions: [StockPosition],
+        assetPositions: [AssetPosition]
+    ) -> PortfolioSummary {
+        let openPositions = stockPositions.filter { $0.quantity > 0 }.count + assetPositions.count
+        let stockMarketValue = stockPositions.reduce(0.0) { $0 + ($1.marketValue ?? 0) }
+        let assetMarketValue = assetPositions.reduce(0.0) { $0 + ($1.currentValue ?? $1.storedValue) }
+        let totalMarketValue = stockMarketValue + assetMarketValue
+        
+        let stockCostBasis = stockPositions.reduce(0.0) { $0 + $1.costBasis }
+        let assetCostBasis = assetPositions.reduce(0.0) { $0 + $1.netCostBasis }
+        let totalCostBasis = stockCostBasis + assetCostBasis
+        
+        let stockGain = stockPositions.reduce(0.0) { $0 + ($1.unrealizedGain ?? 0) }
+        let assetGain = assetPositions.reduce(0.0) { $0 + ($1.gain ?? 0) }
+        let totalUnrealizedGain = stockGain + assetGain
+        
+        let withPrices = stockPositions.filter { $0.priceAvailable }.count + assetPositions.count
+        let totalPositions = stockPositions.count + assetPositions.count
         
         return PortfolioSummary(
-            totalPositions: positions.count,
+            totalPositions: totalPositions,
             openPositions: openPositions,
             totalMarketValue: totalMarketValue,
             totalCostBasis: totalCostBasis,
             totalUnrealizedGain: totalUnrealizedGain,
             positionsWithPrices: withPrices,
-            positionsWithoutPrices: positions.count - withPrices
+            positionsWithoutPrices: totalPositions - withPrices
         )
     }
     
@@ -308,17 +319,22 @@ struct InvestmentCalculator {
         }
         
         return investmentAccounts.map { account in
-            let accountPositions = positions.filter { $0.accountId == account.id }
+            let accountStockPositions = positions.filter { $0.accountId == account.id }
             let accountLinks = transactionLinks.filter { link in
                 transactions[link.transId]?.accountId == account.id
             }
             
+            let stockValue = accountStockPositions.reduce(0.0) { $0 + $1.displayMarketValue }
+            let stockBasis = accountStockPositions.reduce(0.0) { $0 + $1.costBasis }
+            let stockGain = accountStockPositions.reduce(0.0) { $0 + ($1.unrealizedGain ?? 0) }
+            
             return InvestmentAccountSummary(
                 account: account,
-                stockCount: accountPositions.count,
-                totalMarketValue: accountPositions.reduce(0.0) { $0 + $1.displayMarketValue },
-                totalCostBasis: accountPositions.reduce(0.0) { $0 + $1.costBasis },
-                transactionCount: accountLinks.count
+                stockCount: accountStockPositions.count,
+                totalMarketValue: stockValue,
+                totalCostBasis: stockBasis,
+                transactionCount: accountLinks.count,
+                unrealizedGain: stockGain
             )
         }
         .sorted { $0.account.name < $1.account.name }

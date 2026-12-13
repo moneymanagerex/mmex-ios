@@ -89,9 +89,20 @@ struct InvestmentOverviewSection: View {
             }
             
             // Investment Accounts
-            if !invVM.investmentAccounts.isEmpty {
-                Section(header: Text("Accounts (\(invVM.investmentAccounts.count))")) {
-                    ForEach(invVM.investmentAccounts) { summary in
+            if !invVM.brokerageAccounts.isEmpty {
+                Section(header: Text("Investment Accounts")) {
+                    ForEach(invVM.brokerageAccounts) { summary in
+                        NavigationLink(destination: InvestmentAccountDetailView(accountId: summary.account.id)) {
+                            InvestmentAccountSummaryRow(summary: summary, pref: pref)
+                        }
+                    }
+                }
+            }
+            
+            // Asset Accounts
+            if !invVM.assetAccounts.isEmpty {
+                Section(header: Text("Asset Accounts")) {
+                    ForEach(invVM.assetAccounts) { summary in
                         NavigationLink(destination: InvestmentAccountDetailView(accountId: summary.account.id)) {
                             InvestmentAccountSummaryRow(summary: summary, pref: pref)
                         }

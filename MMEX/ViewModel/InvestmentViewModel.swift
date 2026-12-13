@@ -127,8 +127,11 @@ final class InvestmentViewModel: ObservableObject {
             )
         }.sorted { $0.asset.name < $1.asset.name }
         
-        // Compute portfolio summary
-        portfolioSummary = InvestmentCalculator.computePortfolioSummary(positions: stockPositions)
+        // Compute portfolio summary (include both stocks and assets)
+        portfolioSummary = InvestmentCalculator.computePortfolioSummary(
+            stockPositions: stockPositions,
+            assetPositions: assetPositions
+        )
         
         // Compute investment account summaries
         investmentAccounts = InvestmentCalculator.computeInvestmentAccountSummaries(
@@ -147,6 +150,16 @@ final class InvestmentViewModel: ObservableObject {
             assetsById: rawAssets,
             shareInfo: rawShareInfo
         )
+    }
+    
+    // MARK: - Account Type Separation
+    
+    var brokerageAccounts: [InvestmentAccountSummary] {
+        investmentAccounts.filter { $0.account.type == .investment || $0.account.type == .shares }
+    }
+    
+    var assetAccounts: [InvestmentAccountSummary] {
+        investmentAccounts.filter { $0.account.type == .asset }
     }
     
     // MARK: - Filtered Results

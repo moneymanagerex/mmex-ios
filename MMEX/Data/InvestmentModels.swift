@@ -215,10 +215,7 @@ struct InvestmentAccountSummary: Identifiable {
     let totalMarketValue: Double
     let totalCostBasis: Double
     let transactionCount: Int
-    
-    var unrealizedGain: Double {
-        totalMarketValue - totalCostBasis
-    }
+    let unrealizedGain: Double
 }
 
 // MARK: - Investment Transaction (enriched)
