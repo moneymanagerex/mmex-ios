@@ -509,7 +509,7 @@ final class PocketBaseSyncService {
             await onProgress(.init(stage: .authenticating))
             let token = try await authenticate(expected: initial, progress: progress)
             try await checkSchemaVersion(token: token, expected: initial, progress: progress)
-            try await ensureBatchEnabled(token: token, expected: initial, progress: progress)
+            await ensureBatchEnabled(token: token, expected: initial, progress: progress)
 
             var remote: PBRemoteMap = [:]
             for (index, collection) in PBFinanceSchema.allCollections.enumerated() {
@@ -755,31 +755,31 @@ final class PocketBaseSyncService {
         }
     }
 
+    /// Attempts to verify/enable the batch API. Non-throwing: if the user
+    /// lacks admin permissions to read or modify server settings, we simply
+    /// proceed — the per-request 403 fallback in split group create/update
+    /// handles the case where batch is unavailable.
     private func ensureBatchEnabled(
         token: String,
         expected: PBLocalSnapshot,
         progress: PBProgress
-    ) async throws {
-        let data = try await request(path: "/api/settings", method: "GET", body: nil, token: token, expected: expected, progress: progress)
+    ) async {
+        // GET /api/settings requires admin; if 403, skip silently
+        guard let data = try? await request(path: "/api/settings", method: "GET", body: nil, token: token, expected: expected, progress: progress) else {
+            return
+        }
         guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let batch = json["batch"] as? [String: Any] else {
-            // If we can't inspect settings, proceed anyway — the fallback will handle 403
             return
         }
         guard batch["enabled"] as? Bool != true else {
             return // Already enabled
         }
-        // Try to enable batch
-        let enableBody = try JSONSerialization.data(withJSONObject: ["batch": batch])
-        _ = try? await request(path: "/api/settings", method: "PATCH", body: enableBody, token: token, expected: expected, progress: progress)
-        // Verify
-        let verifyData = try? await request(path: "/api/settings", method: "GET", body: nil, token: token, expected: expected, progress: progress)
-        if let verifyJson = (try? JSONSerialization.jsonObject(with: verifyData ?? Data())) as? [String: Any],
-           let verifyBatch = verifyJson["batch"] as? [String: Any],
-           verifyBatch["enabled"] as? Bool == true {
-            return
+        // Try to enable batch (requires admin); if 403, skip silently
+        let enableBody = try? JSONSerialization.data(withJSONObject: ["batch": batch])
+        if let body = enableBody {
+            _ = try? await request(path: "/api/settings", method: "PATCH", body: body, token: token, expected: expected, progress: progress)
         }
-        // If verification fails, proceed anyway — the 403 fallback handles it
     }
 
     private func fetchAll(
