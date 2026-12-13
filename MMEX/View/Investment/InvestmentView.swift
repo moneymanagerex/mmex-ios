@@ -398,9 +398,20 @@ struct InvestmentHoldingsAssetRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 3) {
-                Text(position.asset.name)
-                    .font(.body)
-                    .fontWeight(.medium)
+                HStack(spacing: 6) {
+                    Text(position.asset.name)
+                        .font(.body)
+                        .fontWeight(.medium)
+                    if position.isOrphan {
+                        Text("Orphan")
+                            .font(.caption2)
+                            .foregroundColor(.orange)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(Color.orange.opacity(0.15))
+                            .cornerRadius(3)
+                    }
+                }
                 HStack(spacing: 6) {
                     Text(position.asset.type.rawValue)
                         .font(.caption)

@@ -126,6 +126,16 @@ enum AssetActivityType: String {
     case disposal     = "Disposal"
     case revaluation  = "Revaluation"
     case other        = "Other"
+
+    /// Short display label matching PocketMMEX web app
+    var label: String {
+        switch self {
+        case .acquisition:  "Acquire"
+        case .disposal:     "Dispose"
+        case .revaluation:  "Reval"
+        case .other:        "Transfer"
+        }
+    }
 }
 
 struct AssetActivity: Identifiable {
@@ -163,6 +173,9 @@ struct AssetPosition: Identifiable {
     
     let activities: [AssetActivity]
     let netCostBasis: Double
+    
+    /// True when no asset-type account matches this asset by name
+    var isOrphan: Bool { accountName == nil }
     
     var hasLinkedActivity: Bool { !activities.isEmpty }
     
