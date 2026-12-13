@@ -308,7 +308,8 @@ struct InvestmentCalculator {
     
     static func computeInvestmentAccountSummaries(
         accounts: [DataId: AccountData],
-        positions: [StockPosition],
+        stockPositions: [StockPosition],
+        assetPositions: [AssetPosition],
         transactionLinks: [TransactionLinkData],
         transactions: [DataId: TransactionData]
     ) -> [InvestmentAccountSummary] {
@@ -317,7 +318,8 @@ struct InvestmentCalculator {
         }
         
         return investmentAccounts.map { account in
-            let accountStockPositions = positions.filter { $0.accountId == account.id }
+            let accountStockPositions = stockPositions.filter { $0.accountId == account.id }
+            let accountAssetPositions = assetPositions.filter { $0.accountName == account.name }
             let accountLinks = transactionLinks.filter { link in
                 transactions[link.transId]?.accountId == account.id
             }
@@ -326,13 +328,18 @@ struct InvestmentCalculator {
             let stockBasis = accountStockPositions.reduce(0.0) { $0 + $1.costBasis }
             let stockGain = accountStockPositions.reduce(0.0) { $0 + ($1.unrealizedGain ?? 0) }
             
+            let assetValue = accountAssetPositions.reduce(0.0) { $0 + ($1.currentValue ?? $1.storedValue) }
+            let assetBasis = accountAssetPositions.reduce(0.0) { $0 + $1.netCostBasis }
+            let assetGain = accountAssetPositions.reduce(0.0) { $0 + ($1.gain ?? 0) }
+            
             return InvestmentAccountSummary(
                 account: account,
                 stockCount: accountStockPositions.count,
-                totalMarketValue: stockValue,
-                totalCostBasis: stockBasis,
+                assetCount: accountAssetPositions.count,
+                totalMarketValue: stockValue + assetValue,
+                totalCostBasis: stockBasis + assetBasis,
                 transactionCount: accountLinks.count,
-                unrealizedGain: stockGain
+                unrealizedGain: stockGain + assetGain
             )
         }
         .sorted { $0.account.name < $1.account.name }

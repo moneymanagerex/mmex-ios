@@ -310,7 +310,7 @@ struct InvestmentAccountSummaryRow: View {
                         .font(.body)
                         .fontWeight(.medium)
                 }
-                Text("\(summary.stockCount) holding\(summary.stockCount == 1 ? "" : "s") · \(summary.transactionCount) txn\(summary.transactionCount == 1 ? "" : "s")")
+                Text("\(summary.holdingCount) \(summary.holdingLabel) · \(summary.transactionCount) txn\(summary.transactionCount == 1 ? "" : "s")")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -322,9 +322,11 @@ struct InvestmentAccountSummaryRow: View {
                     .font(.subheadline)
                     .fontWeight(.medium)
                 let gain = summary.unrealizedGain
-                Text((gain >= 0 ? "+" : "") + formattedMoney(gain))
-                    .font(.caption)
-                    .foregroundColor(pref.theme.changeColor(for: gain))
+                if gain != 0 {
+                    Text((gain >= 0 ? "+" : "") + formattedMoney(gain))
+                        .font(.caption)
+                        .foregroundColor(pref.theme.changeColor(for: gain))
+                }
             }
         }
         .padding(.vertical, 2)

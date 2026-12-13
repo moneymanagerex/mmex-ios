@@ -90,7 +90,7 @@ struct InvestmentAccountRowView: View {
                 }
                 
                 HStack(spacing: 8) {
-                    Text("\(summary.stockCount) securities")
+                    Text("\(summary.holdingCount) \(summary.holdingLabel)")
                         .font(.caption)
                         .foregroundColor(.secondary)
                     Text("·")

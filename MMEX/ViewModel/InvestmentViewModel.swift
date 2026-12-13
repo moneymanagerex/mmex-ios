@@ -136,7 +136,8 @@ final class InvestmentViewModel: ObservableObject {
         // Compute investment account summaries
         investmentAccounts = InvestmentCalculator.computeInvestmentAccountSummaries(
             accounts: rawAccounts,
-            positions: stockPositions,
+            stockPositions: stockPositions,
+            assetPositions: assetPositions,
             transactionLinks: rawLinks,
             transactions: rawTransactions
         )

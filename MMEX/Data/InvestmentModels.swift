@@ -212,10 +212,20 @@ struct InvestmentAccountSummary: Identifiable {
     var id: DataId { account.id }
     let account: AccountData
     let stockCount: Int
+    let assetCount: Int
     let totalMarketValue: Double
     let totalCostBasis: Double
     let transactionCount: Int
     let unrealizedGain: Double
+    
+    var holdingCount: Int { stockCount + assetCount }
+    var holdingLabel: String {
+        if account.type == .asset {
+            return assetCount == 1 ? "asset" : "assets"
+        } else {
+            return stockCount == 1 ? "stock" : "securities"
+        }
+    }
 }
 
 // MARK: - Investment Transaction (enriched)
