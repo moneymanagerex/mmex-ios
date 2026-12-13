@@ -45,6 +45,12 @@ struct ManageView: View {
                     count: vm.accountList.count
                 ) }
                 NavigationLink(
+                    destination: InvestmentView()
+                ) { pref.theme.group.manageItem(
+                    nameView: { Text("Investments") },
+                    count: vm.stockList.count
+                ) }
+                NavigationLink(
                     destination: AssetListView()
                 ) { pref.theme.group.manageItem(
                     nameView: { Text(AssetData.dataName.1) },
@@ -139,8 +145,20 @@ struct ManageView: View {
             groupTheme.section(
                 nameView: { Text("Database") }
             ) {
-                NavigationLink("PocketBase") {
+                NavigationLink {
                     PocketBaseView()
+                } label: {
+                    HStack {
+                        Text("PocketBase")
+                        Text("BETA")
+                            .font(.caption2)
+                            .fontWeight(.bold)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(Color.orange.opacity(0.15))
+                            .foregroundColor(.orange)
+                            .clipShape(Capsule())
+                    }
                 }
                 databaseButton("Open Database", fg: .white, bg: .blue) {
                     isDocumentPickerPresented = true

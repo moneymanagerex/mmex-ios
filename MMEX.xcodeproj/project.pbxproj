@@ -7,6 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0998152AA1469B2E66E6083E /* StockTradeFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C04B7134DF76A135E5A2C6E9 /* StockTradeFormView.swift */; };
+		11D8FAB192C8246DCD1C836A /* AssetDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F1102EAF7F1EAA8487B91F8 /* AssetDetailView.swift */; };
+		CF2295BD4AD92B1659073396 /* AssetAccountDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B2364A78EEE16E130677BF5 /* AssetAccountDetailView.swift */; };
+		1601BD937C0DF5A26C9DDF33 /* InvestmentAccountListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7989AB232362D935F455CC4C /* InvestmentAccountListView.swift */; };
+		34B3FB2290BAA1727CF2681B /* InvestmentModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24EB61BC3A35375C94ABD043 /* InvestmentModels.swift */; };
+		3BC51CBC2580CDEC7D4053AD /* AssetActivityFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 580D7AA21853AD275C82CFF2 /* AssetActivityFormView.swift */; };
+		44B1F9E36B43B7882D5DB32F /* InvestmentTransactionListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46825873297C4F0231F0727D /* InvestmentTransactionListView.swift */; };
+		4F09E639C1F89080780477F3 /* StockDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB7993B5A0E979BE9D96ACD3 /* StockDetailView.swift */; };
+		6692E1177890527D3E2F718A /* InvestmentAccountDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF5E4107B153038914AF9E00 /* InvestmentAccountDetailView.swift */; };
 		920823F42CA3D16400388AB2 /* tables.sql in Resources */ = {isa = PBXBuildFile; fileRef = 920823F32CA3D16400388AB2 /* tables.sql */; };
 		920823F62CA498A200388AB2 /* CurrencyHistoryData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 920823F52CA498A200388AB2 /* CurrencyHistoryData.swift */; };
 		920823F82CA498B500388AB2 /* CurrencyHistoryRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 920823F72CA498B500388AB2 /* CurrencyHistoryRepository.swift */; };
@@ -171,6 +180,7 @@
 		92F686402CF5C4AD00171A6A /* PInt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92F6863F2CF5C4AD00171A6A /* PInt.swift */; };
 		92F686422CF5C4F700171A6A /* PIntInf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92F686412CF5C4F700171A6A /* PIntInf.swift */; };
 		92F686442CF81FE500171A6A /* TransactionEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92F686432CF81FE500171A6A /* TransactionEditView.swift */; };
+		A0A55BCEA7DB77A49533D4BD /* InvestmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AD954DBF7D882EA37DE150A /* InvestmentView.swift */; };
 		A30061782CA3B68300011B1A /* AssetFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30061772CA3B68300011B1A /* AssetFormView.swift */; };
 		A32AAED62CC3FD23005B4AEF /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A32AAED52CC3FD23005B4AEF /* Localizable.xcstrings */; };
 		A32ED5CC2D09C33500166673 /* StoredPreferenceDictionary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A32ED5CB2D09C33500166673 /* StoredPreferenceDictionary.swift */; };
@@ -244,6 +254,9 @@
 		A7E6C2000000000000000001 /* OverviewViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E6C2000000000000000002 /* OverviewViewModel.swift */; };
 		A7E6C2000000000000000003 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E6C2000000000000000004 /* SettingsViewModel.swift */; };
 		A7E6C2000000000000000005 /* DataDisplayName.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E6C2000000000000000006 /* DataDisplayName.swift */; };
+		B6243B1986C8A6F5E6205AAF /* InvestmentViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8CC663D95DD14072AD834A2 /* InvestmentViewModel.swift */; };
+		C3F3C2BFD22CAC70CA674DFE /* InvestmentOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA03E1925E760935A60B77D2 /* InvestmentOperations.swift */; };
+		D792C8293AD45FB623A46088 /* InvestmentCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6392E3A80A160A96758DECA9 /* InvestmentCalculator.swift */; };
 		F1A000012000000000000001 /* PocketBaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A000022000000000000001 /* PocketBaseView.swift */; };
 		F1A000032000000000000001 /* PocketBaseSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A000042000000000000001 /* PocketBaseSync.swift */; };
 		F1B000012000000000000001 /* PocketBaseSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B000022000000000000001 /* PocketBaseSyncTests.swift */; };
@@ -262,6 +275,14 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		1AD954DBF7D882EA37DE150A /* InvestmentView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InvestmentView.swift; sourceTree = "<group>"; };
+		24EB61BC3A35375C94ABD043 /* InvestmentModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InvestmentModels.swift; sourceTree = "<group>"; };
+		46825873297C4F0231F0727D /* InvestmentTransactionListView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InvestmentTransactionListView.swift; sourceTree = "<group>"; };
+		580D7AA21853AD275C82CFF2 /* AssetActivityFormView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AssetActivityFormView.swift; sourceTree = "<group>"; };
+		6392E3A80A160A96758DECA9 /* InvestmentCalculator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InvestmentCalculator.swift; sourceTree = "<group>"; };
+		7989AB232362D935F455CC4C /* InvestmentAccountListView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InvestmentAccountListView.swift; sourceTree = "<group>"; };
+		8F1102EAF7F1EAA8487B91F8 /* AssetDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AssetDetailView.swift; sourceTree = "<group>"; };
+		2B2364A78EEE16E130677BF5 /* AssetAccountDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AssetAccountDetailView.swift; sourceTree = "<group>"; };
 		920823F32CA3D16400388AB2 /* tables.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = tables.sql; sourceTree = "<group>"; };
 		920823F52CA498A200388AB2 /* CurrencyHistoryData.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CurrencyHistoryData.swift; sourceTree = "<group>"; };
 		920823F72CA498B500388AB2 /* CurrencyHistoryRepository.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CurrencyHistoryRepository.swift; sourceTree = "<group>"; };
@@ -502,16 +523,51 @@
 		A7E6C2000000000000000002 /* OverviewViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewViewModel.swift; sourceTree = "<group>"; };
 		A7E6C2000000000000000004 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
 		A7E6C2000000000000000006 /* DataDisplayName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataDisplayName.swift; sourceTree = "<group>"; };
+		B8CC663D95DD14072AD834A2 /* InvestmentViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InvestmentViewModel.swift; sourceTree = "<group>"; };
+		BF5E4107B153038914AF9E00 /* InvestmentAccountDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InvestmentAccountDetailView.swift; sourceTree = "<group>"; };
+		C04B7134DF76A135E5A2C6E9 /* StockTradeFormView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StockTradeFormView.swift; sourceTree = "<group>"; };
+		CB7993B5A0E979BE9D96ACD3 /* StockDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StockDetailView.swift; sourceTree = "<group>"; };
 		F1A000022000000000000001 /* PocketBaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBaseView.swift; sourceTree = "<group>"; };
 		F1A000042000000000000001 /* PocketBaseSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBaseSync.swift; sourceTree = "<group>"; };
 		F1B000022000000000000001 /* PocketBaseSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBaseSyncTests.swift; sourceTree = "<group>"; };
 		F1B000062000000000000001 /* MMEXTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MMEXTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FA03E1925E760935A60B77D2 /* InvestmentOperations.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InvestmentOperations.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A39C4EE22FE8C6E300CF8957 /* Context */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Context; sourceTree = "<group>"; };
-		A39C4EE52FE8C72900CF8957 /* Overview */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Overview; sourceTree = "<group>"; };
-		A3B7D5B22FE9749F00F87DE0 /* Scheduled */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Scheduled; sourceTree = "<group>"; };
+		A39C4EE22FE8C6E300CF8957 /* Context */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Context;
+			sourceTree = "<group>";
+		};
+		A39C4EE52FE8C72900CF8957 /* Overview */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Overview;
+			sourceTree = "<group>";
+		};
+		A3B7D5B22FE9749F00F87DE0 /* Scheduled */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Scheduled;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -538,6 +594,23 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		019BEDDF979B13BA02D325E0 /* Investment */ = {
+			isa = PBXGroup;
+			children = (
+				1AD954DBF7D882EA37DE150A /* InvestmentView.swift */,
+				BF5E4107B153038914AF9E00 /* InvestmentAccountDetailView.swift */,
+				7989AB232362D935F455CC4C /* InvestmentAccountListView.swift */,
+				46825873297C4F0231F0727D /* InvestmentTransactionListView.swift */,
+				CB7993B5A0E979BE9D96ACD3 /* StockDetailView.swift */,
+				8F1102EAF7F1EAA8487B91F8 /* AssetDetailView.swift */,
+				2B2364A78EEE16E130677BF5 /* AssetAccountDetailView.swift */,
+				C04B7134DF76A135E5A2C6E9 /* StockTradeFormView.swift */,
+				580D7AA21853AD275C82CFF2 /* AssetActivityFormView.swift */,
+			);
+			name = Investment;
+			path = Investment;
+			sourceTree = "<group>";
+		};
 		920823F22CA3D11F00388AB2 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -893,6 +966,9 @@
 				A7E6C2000000000000000004 /* SettingsViewModel.swift */,
 				A3B7D5ED2FEAC5A400F87DE0 /* JournalViewModel.swift */,
 				A3B7D5AD2FE92B3E00F87DE0 /* ScheduledOverviewViewModel.swift */,
+				6392E3A80A160A96758DECA9 /* InvestmentCalculator.swift */,
+				B8CC663D95DD14072AD834A2 /* InvestmentViewModel.swift */,
+				FA03E1925E760935A60B77D2 /* InvestmentOperations.swift */,
 			);
 			path = ViewModel;
 			sourceTree = "<group>";
@@ -1093,6 +1169,7 @@
 				9208240D2CA4C4FA00388AB2 /* ReportData.swift */,
 				925EABBB2CD78A65003CEAB3 /* JournalData.swift */,
 				A3B7D5D62FEABB6000F87DE0 /* JournalSplitData.swift */,
+				24EB61BC3A35375C94ABD043 /* InvestmentModels.swift */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -1107,6 +1184,7 @@
 				924352F62CB2EA3D0052E4BC /* Manage */,
 				A39B1B3E2C9A6714003E5562 /* Settings */,
 				92F6862B2CF27C5600171A6A /* Utility */,
+				019BEDDF979B13BA02D325E0 /* Investment */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -1215,8 +1293,8 @@
 			);
 			mainGroup = A3C1421E2C89751500D3CEC0;
 			packageReferences = (
-				A3C142382C89754C00D3CEC0 /* XCLocalSwiftPackageReference "../SQLite.swift" */,
-				A3680E65306FEB6000D71862 /* XCLocalSwiftPackageReference "../GRDB.swift" */,
+				A3C142382C89754C00D3CEC0 /* XCLocalSwiftPackageReference "SQLite.swift" */,
+				A3680E65306FEB6000D71862 /* XCLocalSwiftPackageReference "GRDB.swift" */,
 			);
 			productRefGroup = A3C142282C89751500D3CEC0 /* Products */;
 			projectDirPath = "";
@@ -1485,6 +1563,19 @@
 				924353332CCD2D580052E4BC /* AssetGroup.swift in Sources */,
 				920824162CA4C95F00388AB2 /* ReportRepository.swift in Sources */,
 				A37E7D902C9AC4F300B4ECFC /* LegalTermsView.swift in Sources */,
+				34B3FB2290BAA1727CF2681B /* InvestmentModels.swift in Sources */,
+				D792C8293AD45FB623A46088 /* InvestmentCalculator.swift in Sources */,
+				B6243B1986C8A6F5E6205AAF /* InvestmentViewModel.swift in Sources */,
+				C3F3C2BFD22CAC70CA674DFE /* InvestmentOperations.swift in Sources */,
+				A0A55BCEA7DB77A49533D4BD /* InvestmentView.swift in Sources */,
+				6692E1177890527D3E2F718A /* InvestmentAccountDetailView.swift in Sources */,
+				1601BD937C0DF5A26C9DDF33 /* InvestmentAccountListView.swift in Sources */,
+				44B1F9E36B43B7882D5DB32F /* InvestmentTransactionListView.swift in Sources */,
+				4F09E639C1F89080780477F3 /* StockDetailView.swift in Sources */,
+				11D8FAB192C8246DCD1C836A /* AssetDetailView.swift in Sources */,
+				CF2295BD4AD92B1659073396 /* AssetAccountDetailView.swift in Sources */,
+				0998152AA1469B2E66E6083E /* StockTradeFormView.swift in Sources */,
+				3BC51CBC2580CDEC7D4053AD /* AssetActivityFormView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1807,11 +1898,11 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		A3680E65306FEB6000D71862 /* XCLocalSwiftPackageReference "../GRDB.swift" */ = {
+		A3680E65306FEB6000D71862 /* XCLocalSwiftPackageReference "GRDB.swift" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../GRDB.swift;
 		};
-		A3C142382C89754C00D3CEC0 /* XCLocalSwiftPackageReference "../SQLite.swift" */ = {
+		A3C142382C89754C00D3CEC0 /* XCLocalSwiftPackageReference "SQLite.swift" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../SQLite.swift;
 		};
@@ -1836,7 +1927,7 @@
 		};
 		F1B000112000000000000001 /* SQLite */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A3C142382C89754C00D3CEC0 /* XCLocalSwiftPackageReference "../SQLite.swift" */;
+			package = A3C142382C89754C00D3CEC0 /* XCLocalSwiftPackageReference "SQLite.swift" */;
 			productName = SQLite;
 		};
 /* End XCSwiftPackageProductDependency section */

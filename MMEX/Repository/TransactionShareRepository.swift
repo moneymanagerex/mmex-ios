@@ -42,9 +42,9 @@ struct TransactionShareRepository: RepositoryProtocol {
         return table.select(
             col_id,
             col_transId,
-            col_number,
-            col_price,
-            col_commission,
+            cast_number,
+            cast_price,
+            cast_commission,
             col_lot
         )
     }

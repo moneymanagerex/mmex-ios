@@ -32,6 +32,23 @@ struct PocketBaseRecordConflict: Identifiable, Equatable, Sendable {
     let instanceKey: String
 
     var id: String { "\(collection)#\(businessId)" }
+    
+    /// Extracts a human-friendly name from the local snapshot for display purposes.
+    var displayName: String {
+        // Try common name fields in order of preference
+        let nameFields = ["ACCOUNTNAME", "STOCKNAME", "ASSETNAME", "CATEGNAME",
+                          "PAYEENAME", "CURRENCYNAME", "TRANSCODE", "SYMBOL", "NOTES"]
+        guard let data = localSnapshot.data(using: .utf8),
+              let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+            return ""
+        }
+        for field in nameFields {
+            if let value = json[field] as? String, !value.isEmpty {
+                return value
+            }
+        }
+        return ""
+    }
 }
 
 enum PocketBaseConflictChoice: String, Sendable {
@@ -58,7 +75,7 @@ struct PocketBaseSyncReport: Sendable {
     fileprivate(set) var unsupportedCollections = [
         "BILLSDEPOSITS_V1", "BUDGETYEAR_V1", "BUDGETTABLE_V1", "BUDGETSPLITTRANSACTIONS_V1",
         "TAG_V1", "TAGLINK_V1", "ATTACHMENT_V1", "CUSTOMFIELD_V1", "CUSTOMFIELDDATA_V1",
-        "TRANSLINK_V1", "SHAREINFO_V1", "STOCKHISTORY_V1", "REPORT_V1", "SETTING_V1", "USAGE_V1",
+        "REPORT_V1", "SETTING_V1", "USAGE_V1",
         "INFOTABLE_V1"
     ]
     fileprivate(set) var issues: [PocketBaseSyncIssue] = []
@@ -351,16 +368,19 @@ private enum PBFinanceSchema {
               integerFields: ["TRANSID", "ACCOUNTID", "TOACCOUNTID", "PAYEEID", "CATEGID", "FOLLOWUPID", "COLOR"], stringFields: ["TRANSCODE", "STATUS", "TRANSACTIONNUMBER", "NOTES", "TRANSDATE", "LASTUPDATEDTIME", "DELETEDTIME"], dependencies: ["ACCOUNTLIST_V1", "PAYEE_V1", "CATEGORY_V1"]),
         .init(name: "SPLITTRANSACTIONS_V1", primaryKey: "SPLITTRANSID",
               fields: ["SPLITTRANSID", "TRANSID", "CATEGID", "SPLITTRANSAMOUNT", "NOTES"],
-              integerFields: ["SPLITTRANSID", "TRANSID", "CATEGID"], stringFields: ["NOTES"], dependencies: ["CHECKINGACCOUNT_V1", "CATEGORY_V1"])
-    ]
-
-    static let protectedCollections: [PBCollection] = [
+              integerFields: ["SPLITTRANSID", "TRANSID", "CATEGID"], stringFields: ["NOTES"], dependencies: ["CHECKINGACCOUNT_V1", "CATEGORY_V1"]),
         .init(name: "TRANSLINK_V1", primaryKey: "TRANSLINKID",
               fields: ["TRANSLINKID", "CHECKINGACCOUNTID", "LINKTYPE", "LINKRECORDID"],
               integerFields: ["TRANSLINKID", "CHECKINGACCOUNTID", "LINKRECORDID"], stringFields: ["LINKTYPE"], dependencies: []),
         .init(name: "SHAREINFO_V1", primaryKey: "SHAREINFOID",
               fields: ["SHAREINFOID", "CHECKINGACCOUNTID", "SHARENUMBER", "SHAREPRICE", "SHARECOMMISSION", "SHARELOT"],
-              integerFields: ["SHAREINFOID", "CHECKINGACCOUNTID"], stringFields: ["SHARELOT"], dependencies: []),
+              integerFields: ["SHAREINFOID", "CHECKINGACCOUNTID"], stringFields: ["SHARELOT"], dependencies: ["CHECKINGACCOUNT_V1"]),
+        .init(name: "STOCKHISTORY_V1", primaryKey: "HISTID",
+              fields: ["HISTID", "SYMBOL", "DATE", "VALUE", "UPDTYPE"],
+              integerFields: ["HISTID", "UPDTYPE"], stringFields: ["SYMBOL", "DATE"], dependencies: [])
+    ]
+
+    static let protectedCollections: [PBCollection] = [
         .init(name: "ATTACHMENT_V1", primaryKey: "ATTACHMENTID",
               fields: ["ATTACHMENTID", "REFTYPE", "REFID", "DESCRIPTION", "FILENAME"],
               integerFields: ["ATTACHMENTID", "REFID"], stringFields: ["REFTYPE", "DESCRIPTION", "FILENAME"], dependencies: []),
@@ -489,6 +509,7 @@ final class PocketBaseSyncService {
             await onProgress(.init(stage: .authenticating))
             let token = try await authenticate(expected: initial, progress: progress)
             try await checkSchemaVersion(token: token, expected: initial, progress: progress)
+            await ensureBatchEnabled(token: token, expected: initial, progress: progress)
 
             var remote: PBRemoteMap = [:]
             for (index, collection) in PBFinanceSchema.allCollections.enumerated() {
@@ -734,6 +755,33 @@ final class PocketBaseSyncService {
         }
     }
 
+    /// Attempts to verify/enable the batch API. Non-throwing: if the user
+    /// lacks admin permissions to read or modify server settings, we simply
+    /// proceed — the per-request 403 fallback in split group create/update
+    /// handles the case where batch is unavailable.
+    private func ensureBatchEnabled(
+        token: String,
+        expected: PBLocalSnapshot,
+        progress: PBProgress
+    ) async {
+        // GET /api/settings requires admin; if 403, skip silently
+        guard let data = try? await request(path: "/api/settings", method: "GET", body: nil, token: token, expected: expected, progress: progress) else {
+            return
+        }
+        guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let batch = json["batch"] as? [String: Any] else {
+            return
+        }
+        guard batch["enabled"] as? Bool != true else {
+            return // Already enabled
+        }
+        // Try to enable batch (requires admin); if 403, skip silently
+        let enableBody = try? JSONSerialization.data(withJSONObject: ["batch": batch])
+        if let body = enableBody {
+            _ = try? await request(path: "/api/settings", method: "PATCH", body: body, token: token, expected: expected, progress: progress)
+        }
+    }
+
     private func fetchAll(
         collection: PBCollection,
         token: String,
@@ -905,16 +953,12 @@ final class PocketBaseSyncService {
             (remote["SPLITTRANSACTIONS_V1"] ?? [:]).values.compactMap { $0.fields["TRANSID"]?.integerValue }
         )
         let linkedTransactionIDs = Set(
-            (local["TRANSLINK_V1"] ?? [:]).values.compactMap { $0["CHECKINGACCOUNTID"]?.integerValue }
-        ).union((remote["TRANSLINK_V1"] ?? [:]).values.compactMap { $0.fields["CHECKINGACCOUNTID"]?.integerValue })
-            .union((local["SHAREINFO_V1"] ?? [:]).values.compactMap { $0["CHECKINGACCOUNTID"]?.integerValue })
-            .union((remote["SHAREINFO_V1"] ?? [:]).values.compactMap { $0.fields["CHECKINGACCOUNTID"]?.integerValue })
-            .union((local["ATTACHMENT_V1"] ?? [:]).values.compactMap {
+            (local["ATTACHMENT_V1"] ?? [:]).values.compactMap {
                 $0["REFTYPE"]?.stringValue == "Transaction" ? $0["REFID"]?.integerValue : nil
-            })
-            .union((remote["ATTACHMENT_V1"] ?? [:]).values.compactMap {
-                $0.fields["REFTYPE"]?.stringValue == "Transaction" ? $0.fields["REFID"]?.integerValue : nil
-            })
+            }
+        ).union((remote["ATTACHMENT_V1"] ?? [:]).values.compactMap {
+            $0.fields["REFTYPE"]?.stringValue == "Transaction" ? $0.fields["REFID"]?.integerValue : nil
+        })
             .union((local["TAGLINK_V1"] ?? [:]).values.compactMap {
                 $0["REFTYPE"]?.stringValue == RefType.transaction.rawValue ? $0["REFID"]?.integerValue : nil
             })
@@ -948,8 +992,6 @@ final class PocketBaseSyncService {
         let remoteSplits = remote["SPLITTRANSACTIONS_V1"] ?? [:]
         let localParents = local["CHECKINGACCOUNT_V1"] ?? [:]
         let remoteParents = remote["CHECKINGACCOUNT_V1"] ?? [:]
-        let shareIDs = Set((local["SHAREINFO_V1"] ?? [:]).values.compactMap { $0["SHAREINFOID"]?.integerValue })
-            .union((remote["SHAREINFO_V1"] ?? [:]).values.compactMap { $0.fields["SHAREINFOID"]?.integerValue })
         let splitFieldIDs = Set((local["CUSTOMFIELD_V1"] ?? [:]).values.compactMap {
             $0["REFTYPE"]?.stringValue == RefType.transactionSplit.rawValue ? $0["FIELDID"]?.integerValue : nil
         }).union((remote["CUSTOMFIELD_V1"] ?? [:]).values.compactMap {
@@ -985,9 +1027,9 @@ final class PocketBaseSyncService {
                 workingReport.protectedSplitTransactions += 1
                 workingReport.addIssue(reason, collection: "CHECKINGACCOUNT_V1", businessId: id)
             }
-            if parentID <= 0 || shareIDs.contains(parentID) || protectedTransactionIDs.contains(parentID) ||
+            if parentID <= 0 || protectedTransactionIDs.contains(parentID) ||
                 splitIDs.contains(where: linkedSplitIDs.contains) {
-                protect("Split group has investment, attachment, tag or custom-field links and cannot be synchronized independently.")
+                protect("Split group has attachment, tag or custom-field links and cannot be synchronized independently.")
                 continue
             }
             if (!localGroup.isEmpty && localParent == nil) || (!remoteGroup.isEmpty && remoteParent == nil) {
@@ -1232,6 +1274,10 @@ final class PocketBaseSyncService {
             case "SPLITTRANSACTIONS_V1":
                 add("TRANSID", "CHECKINGACCOUNT_V1")
                 add("CATEGID", "CATEGORY_V1")
+            case "TRANSLINK_V1":
+                add("CHECKINGACCOUNTID", "CHECKINGACCOUNT_V1")
+            case "SHAREINFO_V1":
+                add("CHECKINGACCOUNTID", "CHECKINGACCOUNT_V1")
             default: break
             }
             return result
@@ -1452,33 +1498,59 @@ final class PocketBaseSyncService {
             )
         }
         let group = [parent] + splits
-        let requests = group.map { plan in
-            PBJSONValue.object([
-                "method": .string("POST"),
-                "url": .string("/api/collections/\(plan.collection.name)/records"),
-                "body": .object(plan.merged)
-            ])
-        }
-        let body = try JSONEncoder().encode(PBJSONValue.object(["requests": .array(requests)]))
-        let data = try await request(path: "/api/batch", method: "POST", body: body, token: token,
-                                     expected: expected, progress: progress, serverWrite: .batch)
-        let results = try JSONDecoder().decode([PBJSONValue].self, from: data)
-        guard results.count == group.count,
-              results.allSatisfy({ result in
-                  guard case .object(let item) = result, let status = item["status"]?.integerValue else { return false }
-                  return (200..<300).contains(status)
-              }) else {
-            throw PocketBaseSyncError.invalidResponse("The split transaction batch response is incomplete. Check the server before retrying.")
-        }
-        progress.report.createdOnServer += group.count
-        progress.report.mayHaveUnconfirmedServerWrite = false
-        for (plan, result) in zip(group, results) {
-            guard case .object(let item) = result, case .object(let record) = item["body"],
-                  let id = record["id"]?.stringValue, !id.isEmpty,
-                  plan.collection.fields.allSatisfy({ record[$0] == plan.merged[$0] }) else {
-                throw PocketBaseSyncError.invalidResponse(
-                    "The server did not preserve split group \(parent.businessId). Review the server before retrying."
-                )
+        
+        // Try batch API first, fall back to individual requests if not available
+        do {
+            let requests = group.map { plan in
+                PBJSONValue.object([
+                    "method": .string("POST"),
+                    "url": .string("/api/collections/\(plan.collection.name)/records"),
+                    "body": .object(plan.merged)
+                ])
+            }
+            let body = try JSONEncoder().encode(PBJSONValue.object(["requests": .array(requests)]))
+            let data = try await request(path: "/api/batch", method: "POST", body: body, token: token,
+                                         expected: expected, progress: progress, serverWrite: .batch)
+            let results = try JSONDecoder().decode([PBJSONValue].self, from: data)
+            guard results.count == group.count,
+                  results.allSatisfy({ result in
+                      guard case .object(let item) = result, let status = item["status"]?.integerValue else { return false }
+                      return (200..<300).contains(status)
+                  }) else {
+                throw PocketBaseSyncError.invalidResponse("The split transaction batch response is incomplete. Check the server before retrying.")
+            }
+            progress.report.createdOnServer += group.count
+            progress.report.mayHaveUnconfirmedServerWrite = false
+            for (plan, result) in zip(group, results) {
+                guard case .object(let item) = result, case .object(let record) = item["body"],
+                      let id = record["id"]?.stringValue, !id.isEmpty,
+                      plan.collection.fields.allSatisfy({ record[$0] == plan.merged[$0] }) else {
+                    throw PocketBaseSyncError.invalidResponse(
+                        "The server did not preserve split group \(parent.businessId). Review the server before retrying."
+                    )
+                }
+            }
+        } catch let error as PocketBaseSyncError {
+            if case .http(403, _) = error {
+                // Batch not available — fall back to individual creates
+                for plan in group {
+                    let body = try JSONEncoder().encode(PBJSONValue.object(plan.merged))
+                    let data = try await request(
+                        path: "/api/collections/\(plan.collection.name)/records",
+                        method: "POST", body: body, token: token,
+                        expected: expected, progress: progress, serverWrite: .create
+                    )
+                    let result = try Self.decodeObject(data)
+                    guard plan.collection.fields.allSatisfy({ result[$0] == plan.merged[$0] }) else {
+                        throw PocketBaseSyncError.invalidResponse(
+                            "The server did not preserve split group \(parent.businessId). Review the server before retrying."
+                        )
+                    }
+                    progress.report.createdOnServer += 1
+                }
+                progress.report.mayHaveUnconfirmedServerWrite = false
+            } else {
+                throw error
             }
         }
     }
@@ -1574,38 +1646,76 @@ final class PocketBaseSyncService {
         }
         let changed = ([parent] + splits).filter { $0.remote?.fields != $0.merged }
         guard !changed.isEmpty else { return }
-        let requests = try changed.map { plan -> PBJSONValue in
-            guard let remote = plan.remote,
-                  let id = remote.recordId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else {
-                throw PocketBaseSyncError.invalidResponse("Invalid record ID for \(plan.collection.name).")
+        
+        // Try batch API first, fall back to individual requests if not available
+        do {
+            let requests = try changed.map { plan -> PBJSONValue in
+                guard let remote = plan.remote,
+                      let id = remote.recordId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else {
+                    throw PocketBaseSyncError.invalidResponse("Invalid record ID for \(plan.collection.name).")
+                }
+                return .object([
+                    "method": .string("PATCH"),
+                    "url": .string("/api/collections/\(plan.collection.name)/records/\(id)"),
+                    "body": .object(changedFields(from: remote.fields, to: plan.merged))
+                ])
             }
-            return .object([
-                "method": .string("PATCH"),
-                "url": .string("/api/collections/\(plan.collection.name)/records/\(id)"),
-                "body": .object(changedFields(from: remote.fields, to: plan.merged))
-            ])
-        }
-        let body = try JSONEncoder().encode(PBJSONValue.object(["requests": .array(requests)]))
-        let data = try await request(path: "/api/batch", method: "POST", body: body, token: token,
-                                     expected: expected, progress: progress, serverWrite: .batch)
-        let results = try JSONDecoder().decode([PBJSONValue].self, from: data)
-        guard results.count == changed.count, results.allSatisfy({ result in
-            guard case .object(let item) = result, let status = item["status"]?.integerValue else { return false }
-            return (200..<300).contains(status)
-        }) else {
-            throw PocketBaseSyncError.invalidResponse("The split transaction batch response is incomplete. Check the server before retrying.")
-        }
-        progress.report.updatedOnServer += changed.count
-        progress.report.mayHaveUnconfirmedServerWrite = false
-        for (plan, result) in zip(changed, results) {
-            guard case .object(let item) = result, case .object(let record) = item["body"],
-                  record["id"]?.stringValue == plan.remote?.recordId,
-                  plan.collection.fields.allSatisfy({ record[$0] == plan.merged[$0] }) else {
-                throw PocketBaseSyncError.invalidResponse(
-                    "The server did not preserve split group \(parent.businessId). Review the server before retrying."
-                )
+            let body = try JSONEncoder().encode(PBJSONValue.object(["requests": .array(requests)]))
+            let data = try await request(path: "/api/batch", method: "POST", body: body, token: token,
+                                         expected: expected, progress: progress, serverWrite: .batch)
+            let results = try JSONDecoder().decode([PBJSONValue].self, from: data)
+            guard results.count == changed.count, results.allSatisfy({ result in
+                guard case .object(let item) = result, let status = item["status"]?.integerValue else { return false }
+                return (200..<300).contains(status)
+            }) else {
+                throw PocketBaseSyncError.invalidResponse("The split transaction batch response is incomplete. Check the server before retrying.")
+            }
+            progress.report.updatedOnServer += changed.count
+            progress.report.mayHaveUnconfirmedServerWrite = false
+            for (plan, result) in zip(changed, results) {
+                guard case .object(let item) = result, case .object(let record) = item["body"],
+                      record["id"]?.stringValue == plan.remote?.recordId,
+                      plan.collection.fields.allSatisfy({ record[$0] == plan.merged[$0] }) else {
+                    throw PocketBaseSyncError.invalidResponse(
+                        "The server did not preserve split group \(parent.businessId). Review the server before retrying."
+                    )
+                }
+            }
+        } catch let error as PocketBaseSyncError {
+            if case .http(403, _) = error {
+                // Batch not available — fall back to individual updates
+                for plan in changed {
+                    guard let remote = plan.remote,
+                          let id = remote.recordId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else {
+                        throw PocketBaseSyncError.invalidResponse("Invalid record ID for \(plan.collection.name).")
+                    }
+                    let path = "/api/collections/\(plan.collection.name)/records/\(id)"
+                    let changes = changedFields(from: remote.fields, to: plan.merged)
+                    let body = try JSONEncoder().encode(PBJSONValue.object(changes))
+                    let result = try Self.decodeObject(await request(
+                        path: path, method: "PATCH", body: body, token: token,
+                        expected: expected, progress: progress, serverWrite: .update
+                    ))
+                    guard record_check(result, plan) else {
+                        throw PocketBaseSyncError.invalidResponse(
+                            "The server did not preserve split group \(parent.businessId). Review the server before retrying."
+                        )
+                    }
+                    progress.report.updatedOnServer += 1
+                }
+                progress.report.mayHaveUnconfirmedServerWrite = false
+            } else {
+                throw error
             }
         }
+    }
+    
+    private func record_check(_ result: [String: PBJSONValue], _ plan: PBPlannedRecord) -> Bool {
+        guard result["id"]?.stringValue == plan.remote?.recordId,
+              plan.collection.fields.allSatisfy({ result[$0] == plan.merged[$0] }) else {
+            return false
+        }
+        return true
     }
 
     private func applyLocalChanges(

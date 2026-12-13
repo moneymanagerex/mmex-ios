@@ -7,6 +7,12 @@
     "-1 = infinite" : {
 
     },
+    "—" : {
+
+    },
+    "·" : {
+
+    },
     "'%@'" : {
       "localizations" : {
         "cs" : {
@@ -70,6 +76,12 @@
           }
         }
       }
+    },
+    "(%@)" : {
+
+    },
+    "(closed)" : {
+
     },
     "(none)" : {
       "localizations" : {
@@ -198,6 +210,9 @@
           }
         }
       }
+    },
+    "#%@" : {
+
     },
     "%@" : {
       "localizations" : {
@@ -347,16 +362,6 @@
         }
       }
     },
-    "%@ #%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ #%2$@"
-          }
-        }
-      }
-    },
     "%@ #%lld" : {
       "localizations" : {
         "cs" : {
@@ -421,11 +426,34 @@
         }
       }
     },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
     "%@ • %@" : {
 
     },
     "%@ left" : {
 
+    },
+    "%@ sh" : {
+
+    },
+    "%@ sh @ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ sh @ %2$@"
+          }
+        }
+      }
     },
     "%lf" : {
       "localizations" : {
@@ -555,7 +583,40 @@
         }
       }
     },
+    "%lld %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld %2$@"
+          }
+        }
+      }
+    },
+    "%lld %@ · %lld txn%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld %2$@ · %3$lld txn%4$@"
+          }
+        }
+      }
+    },
+    "%lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "%lld over" : {
+
+    },
+    "%lld txns" : {
 
     },
     "∞" : {
@@ -877,7 +938,6 @@
       }
     },
     "Account" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1258,6 +1318,9 @@
         }
       }
     },
+    "Account not found" : {
+
+    },
     "Account type" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1267,6 +1330,9 @@
           }
         }
       }
+    },
+    "Account Type" : {
+
     },
     "Account:" : {
       "extractionState" : "stale",
@@ -1332,6 +1398,15 @@
           }
         }
       }
+    },
+    "Accounts" : {
+
+    },
+    "Acquire Asset" : {
+
+    },
+    "Action" : {
+
     },
     "Active" : {
       "localizations" : {
@@ -1456,6 +1531,18 @@
           }
         }
       }
+    },
+    "Activity" : {
+
+    },
+    "Activity (%lld)" : {
+
+    },
+    "Activity History (%lld)" : {
+
+    },
+    "Activity Type" : {
+
     },
     "Add at least two splits to continue." : {
       "localizations" : {
@@ -1714,6 +1801,9 @@
           }
         }
       }
+    },
+    "Aggregate" : {
+
     },
     "All" : {
       "localizations" : {
@@ -2380,6 +2470,30 @@
         }
       }
     },
+    "Asset Account" : {
+
+    },
+    "Asset Accounts" : {
+
+    },
+    "Asset Activity" : {
+
+    },
+    "Asset Closed" : {
+
+    },
+    "Asset Information" : {
+
+    },
+    "Asset Value" : {
+
+    },
+    "Asset:" : {
+
+    },
+    "Assets (%lld)" : {
+
+    },
     "Auxiliary Data" : {
       "localizations" : {
         "cs" : {
@@ -2461,6 +2575,12 @@
           }
         }
       }
+    },
+    "Average Cost" : {
+
+    },
+    "avg %@" : {
+
     },
     "Back up your database and stop all other clients. Some data and deletions are not synchronized." : {
       "localizations" : {
@@ -2636,6 +2756,12 @@
         }
       }
     },
+    "Batch Apply" : {
+
+    },
+    "BETA" : {
+
+    },
     "Budget vs Actual" : {
       "localizations" : {
         "es" : {
@@ -2728,6 +2854,9 @@
         }
       }
     },
+    "Buy" : {
+
+    },
     "By default, the database is saved on this device in Files under On My iPhone or On My iPad. It is not automatically synced. Back it up before deleting the app." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2737,6 +2866,9 @@
           }
         }
       }
+    },
+    "Calculation" : {
+
     },
     "Cancel" : {
       "localizations" : {
@@ -3094,6 +3226,12 @@
         }
       }
     },
+    "Cash Account" : {
+
+    },
+    "Cash Balance" : {
+
+    },
     "Cash Flow Forecast" : {
       "localizations" : {
         "es" : {
@@ -3121,6 +3259,15 @@
           }
         }
       }
+    },
+    "Cash from Transactions" : {
+
+    },
+    "Cash Inflow:" : {
+
+    },
+    "Cash Outflow:" : {
+
     },
     "Category" : {
       "localizations" : {
@@ -3434,6 +3581,9 @@
         }
       }
     },
+    "Change Mode" : {
+
+    },
     "Checking" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3710,6 +3860,15 @@
         }
       }
     },
+    "Commission / Fees" : {
+
+    },
+    "Commission:" : {
+
+    },
+    "Commission: %@" : {
+
+    },
     "Common categories are included. No sample transactions are added." : {
       "localizations" : {
         "zh-Hans" : {
@@ -3719,6 +3878,9 @@
           }
         }
       }
+    },
+    "Connect to a database to view investments." : {
+
     },
     "Connecting and checking schema" : {
       "localizations" : {
@@ -4079,6 +4241,12 @@
           }
         }
       }
+    },
+    "Cost Basis" : {
+
+    },
+    "Cost Summary" : {
+
     },
     "Could not create database" : {
       "localizations" : {
@@ -4709,6 +4877,12 @@
           }
         }
       }
+    },
+    "Current Price" : {
+
+    },
+    "Current Value:" : {
+
     },
     "Custom" : {
       "extractionState" : "stale",
@@ -6671,6 +6845,9 @@
         }
       }
     },
+    "Dispose Asset" : {
+
+    },
     "Done" : {
       "localizations" : {
         "cs" : {
@@ -7373,6 +7550,12 @@
         }
       }
     },
+    "Execute Buy" : {
+
+    },
+    "Execute Sell" : {
+
+    },
     "Expense" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -8012,6 +8195,15 @@
         }
       }
     },
+    "Gain %" : {
+
+    },
+    "Gain vs Stored Value" : {
+
+    },
+    "Gain/Loss" : {
+
+    },
     "General" : {
       "localizations" : {
         "ar" : {
@@ -8485,6 +8677,9 @@
           }
         }
       }
+    },
+    "Holdings" : {
+
     },
     "How to add a transaction?" : {
       "localizations" : {
@@ -9108,6 +9303,12 @@
     "Infinite" : {
 
     },
+    "Information" : {
+
+    },
+    "Initial Balance" : {
+
+    },
     "Inserted locally" : {
       "localizations" : {
         "zh-Hans" : {
@@ -9422,6 +9623,21 @@
         }
       }
     },
+    "Investment Account:" : {
+
+    },
+    "Investment Accounts" : {
+
+    },
+    "Investment Accounts (%lld)" : {
+
+    },
+    "Investment History" : {
+
+    },
+    "Investments" : {
+
+    },
     "Item Info" : {
       "localizations" : {
         "cs" : {
@@ -9712,6 +9928,9 @@
         }
       }
     },
+    "Last Price Update" : {
+
+    },
     "Last updated: September 18, 2024" : {
       "localizations" : {
         "cs" : {
@@ -9775,6 +9994,9 @@
           }
         }
       }
+    },
+    "Legacy Position" : {
+
     },
     "Legal" : {
       "localizations" : {
@@ -9927,6 +10149,12 @@
           }
         }
       }
+    },
+    "Linked Account" : {
+
+    },
+    "Linked Trades" : {
+
     },
     "Load data" : {
       "localizations" : {
@@ -10601,6 +10829,12 @@
         }
       }
     },
+    "Market price not available" : {
+
+    },
+    "Market Value" : {
+
+    },
     "MMEX4iOS" : {
       "localizations" : {
         "cs" : {
@@ -10868,6 +11102,9 @@
         }
       }
     },
+    "Name" : {
+
+    },
     "Negative for outflow" : {
       "localizations" : {
         "cs" : {
@@ -10943,6 +11180,12 @@
         }
       }
     },
+    "Net Acquisition Cost" : {
+
+    },
+    "Net Amount:" : {
+
+    },
     "Net Worth" : {
       "localizations" : {
         "es" : {
@@ -10970,6 +11213,9 @@
           }
         }
       }
+    },
+    "New Asset Value:" : {
+
     },
     "New attachments can be created from the items that contain them." : {
       "localizations" : {
@@ -11370,6 +11616,12 @@
         }
       }
     },
+    "No activity" : {
+
+    },
+    "No assets in this account" : {
+
+    },
     "No budgets defined for the current period." : {
       "localizations" : {
         "es" : {
@@ -11463,7 +11715,6 @@
       }
     },
     "No Database Connected" : {
-      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -11579,6 +11830,15 @@
         }
       }
     },
+    "No investment activity" : {
+
+    },
+    "No linked trades" : {
+
+    },
+    "No linked transactions" : {
+
+    },
     "No open accounts to display." : {
       "localizations" : {
         "es" : {
@@ -11600,6 +11860,9 @@
           }
         }
       }
+    },
+    "No securities in this account" : {
+
     },
     "No splits" : {
 
@@ -11855,6 +12118,9 @@
           }
         }
       }
+    },
+    "Notes (optional)" : {
+
     },
     "Numeric Keypad" : {
       "localizations" : {
@@ -12700,6 +12966,12 @@
         }
       }
     },
+    "PocketBase Sync" : {
+
+    },
+    "Portfolio Performance" : {
+
+    },
     "Preparing local database" : {
       "localizations" : {
         "zh-Hans" : {
@@ -12709,6 +12981,12 @@
           }
         }
       }
+    },
+    "Price Entries" : {
+
+    },
+    "Price per Share" : {
+
     },
     "Privacy Policy" : {
       "localizations" : {
@@ -12954,6 +13232,15 @@
         }
       }
     },
+    "Purchase Date" : {
+
+    },
+    "Quantity" : {
+
+    },
+    "Quantity Held" : {
+
+    },
     "Quick date" : {
       "localizations" : {
         "zh-Hans" : {
@@ -12963,6 +13250,9 @@
           }
         }
       }
+    },
+    "Rate" : {
+
     },
     "Reading server data" : {
       "localizations" : {
@@ -13007,6 +13297,9 @@
           }
         }
       }
+    },
+    "Recent Activity (%lld)" : {
+
     },
     "Recent Databases" : {
       "localizations" : {
@@ -13365,6 +13658,9 @@
           }
         }
       }
+    },
+    "Return" : {
+
     },
     "Reuse Last Account" : {
       "extractionState" : "stale",
@@ -13912,6 +14208,21 @@
         }
       }
     },
+    "Search holdings" : {
+
+    },
+    "Search transactions" : {
+
+    },
+    "Section" : {
+
+    },
+    "Securities (%lld)" : {
+
+    },
+    "Select a stock" : {
+
+    },
     "Select account" : {
       "localizations" : {
         "cs" : {
@@ -14153,6 +14464,9 @@
           }
         }
       }
+    },
+    "Select an asset" : {
+
     },
     "Select Category" : {
       "localizations" : {
@@ -14512,6 +14826,9 @@
         }
       }
     },
+    "Sell" : {
+
+    },
     "Send Anonymous Usage Data" : {
       "localizations" : {
         "cs" : {
@@ -14790,6 +15107,9 @@
         }
       }
     },
+    "shares" : {
+
+    },
     "Shares" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14937,6 +15257,9 @@
         }
       }
     },
+    "Skip All" : {
+
+    },
     "Skipped to next occurrence" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -15015,6 +15338,9 @@
           }
         }
       }
+    },
+    "Source" : {
+
     },
     "Special thanks to all open-source contributors!" : {
       "localizations" : {
@@ -15489,8 +15815,10 @@
         }
       }
     },
+    "Statistics" : {
+
+    },
     "Status" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15678,6 +16006,18 @@
         }
       }
     },
+    "Stock" : {
+
+    },
+    "Stock Trade" : {
+
+    },
+    "Stock:" : {
+
+    },
+    "Stored Value" : {
+
+    },
     "Suggested category: %@" : {
       "localizations" : {
         "zh-Hans" : {
@@ -15687,6 +16027,9 @@
           }
         }
       }
+    },
+    "Summary" : {
+
     },
     "Support" : {
       "localizations" : {
@@ -15899,6 +16242,9 @@
           }
         }
       }
+    },
+    "Sync your database with a PocketBase server to access it across devices." : {
+
     },
     "Synchronization" : {
       "localizations" : {
@@ -16892,6 +17238,15 @@
         }
       }
     },
+    "Total Acquisition Cost" : {
+
+    },
+    "Total Cash %@:" : {
+
+    },
+    "Total Securities" : {
+
+    },
     "Total: %@" : {
       "localizations" : {
         "cs" : {
@@ -16979,6 +17334,21 @@
           }
         }
       }
+    },
+    "Trade Date" : {
+
+    },
+    "Trade Details" : {
+
+    },
+    "Trade History (%lld)" : {
+
+    },
+    "Trade Linked" : {
+
+    },
+    "Trade Type" : {
+
     },
     "Transaction" : {
       "localizations" : {
@@ -17397,6 +17767,9 @@
         }
       }
     },
+    "Transactions (%lld)" : {
+
+    },
     "Trend" : {
       "localizations" : {
         "es" : {
@@ -17555,6 +17928,15 @@
         }
       }
     },
+    "Unrealized %@" : {
+
+    },
+    "Unrealized Gain/Loss" : {
+
+    },
+    "Unrealized P&L" : {
+
+    },
     "Upcoming" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -17683,6 +18065,9 @@
         }
       }
     },
+    "Use Local for All" : {
+
+    },
     "Use Server" : {
       "localizations" : {
         "zh-Hans" : {
@@ -17692,6 +18077,9 @@
           }
         }
       }
+    },
+    "Use Server for All" : {
+
     },
     "Used for your first account and overall totals." : {
       "localizations" : {
@@ -17766,6 +18154,15 @@
           }
         }
       }
+    },
+    "Valuation" : {
+
+    },
+    "Value Change" : {
+
+    },
+    "Value Overview" : {
+
     },
     "Version" : {
       "localizations" : {
@@ -18007,6 +18404,9 @@
           }
         }
       }
+    },
+    "With Current Prices" : {
+
     },
     "Year" : {
       "localizations" : {

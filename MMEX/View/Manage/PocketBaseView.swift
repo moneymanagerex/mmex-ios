@@ -96,6 +96,23 @@ struct PocketBaseView: View {
     var body: some View {
         Form {
             Section {
+                HStack {
+                    Text("PocketBase Sync")
+                        .font(.headline)
+                    Text("BETA")
+                        .font(.caption2)
+                        .fontWeight(.bold)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.orange.opacity(0.15))
+                        .foregroundColor(.orange)
+                        .clipShape(Capsule())
+                }
+                Text("Sync your database with a PocketBase server to access it across devices.")
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
+            Section {
                 TextField("Server URL", text: $server)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
@@ -145,7 +162,19 @@ struct PocketBaseView: View {
                                 .font(.footnote)
                             ForEach(report.reviewConflicts) { conflict in
                                 VStack(alignment: .leading, spacing: 8) {
-                                    Text("\(conflict.collection) #\(conflict.businessId)").font(.headline)
+                                    HStack {
+                                        Text(conflict.collection)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                        Text("#\(conflict.businessId)")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                        if !conflict.displayName.isEmpty {
+                                            Text(conflict.displayName)
+                                                .font(.subheadline)
+                                                .fontWeight(.medium)
+                                        }
+                                    }
                                     DisclosureGroup("Local version") {
                                         Text(prettySnapshot(conflict.localSnapshot))
                                             .font(.system(.caption, design: .monospaced))
@@ -169,6 +198,24 @@ struct PocketBaseView: View {
                             }
                             Button("Apply Choices and Sync") { prepareSync(resolving: true) }
                                 .disabled(report.reviewConflicts.contains { conflictChoices[$0.id] == nil })
+                            
+                            Menu("Batch Apply") {
+                                Button("Use Server for All") {
+                                    for conflict in report.reviewConflicts {
+                                        conflictChoices[conflict.id] = .remote
+                                    }
+                                }
+                                Button("Use Local for All") {
+                                    for conflict in report.reviewConflicts {
+                                        conflictChoices[conflict.id] = .local
+                                    }
+                                }
+                                Button("Skip All") {
+                                    for conflict in report.reviewConflicts {
+                                        conflictChoices[conflict.id] = .skip
+                                    }
+                                }
+                            }
                         }
                     }
                     if report.mayHaveUnconfirmedServerWrite {
