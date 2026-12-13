@@ -492,6 +492,7 @@ final class PocketBaseSyncService {
             await onProgress(.init(stage: .authenticating))
             let token = try await authenticate(expected: initial, progress: progress)
             try await checkSchemaVersion(token: token, expected: initial, progress: progress)
+            try await ensureBatchEnabled(token: token, expected: initial, progress: progress)
 
             var remote: PBRemoteMap = [:]
             for (index, collection) in PBFinanceSchema.allCollections.enumerated() {
@@ -735,6 +736,33 @@ final class PocketBaseSyncService {
                 "PocketBase MMEX schema version must be \(PBFinanceSchema.schemaVersion). No server schema was created or changed."
             )
         }
+    }
+
+    private func ensureBatchEnabled(
+        token: String,
+        expected: PBLocalSnapshot,
+        progress: PBProgress
+    ) async throws {
+        let data = try await request(path: "/api/settings", method: "GET", body: nil, token: token, expected: expected, progress: progress)
+        guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let batch = json["batch"] as? [String: Any] else {
+            // If we can't inspect settings, proceed anyway — the fallback will handle 403
+            return
+        }
+        guard batch["enabled"] as? Bool != true else {
+            return // Already enabled
+        }
+        // Try to enable batch
+        let enableBody = try JSONSerialization.data(withJSONObject: ["batch": batch])
+        _ = try? await request(path: "/api/settings", method: "PATCH", body: enableBody, token: token, expected: expected, progress: progress)
+        // Verify
+        let verifyData = try? await request(path: "/api/settings", method: "GET", body: nil, token: token, expected: expected, progress: progress)
+        if let verifyJson = (try? JSONSerialization.jsonObject(with: verifyData ?? Data())) as? [String: Any],
+           let verifyBatch = verifyJson["batch"] as? [String: Any],
+           verifyBatch["enabled"] as? Bool == true {
+            return
+        }
+        // If verification fails, proceed anyway — the 403 fallback handles it
     }
 
     private func fetchAll(
