@@ -186,6 +186,24 @@ struct PocketBaseView: View {
                             }
                             Button("Apply Choices and Sync") { prepareSync(resolving: true) }
                                 .disabled(report.reviewConflicts.contains { conflictChoices[$0.id] == nil })
+                            
+                            Menu("Batch Apply") {
+                                Button("Use Server for All") {
+                                    for conflict in report.reviewConflicts {
+                                        conflictChoices[conflict.id] = .remote
+                                    }
+                                }
+                                Button("Use Local for All") {
+                                    for conflict in report.reviewConflicts {
+                                        conflictChoices[conflict.id] = .local
+                                    }
+                                }
+                                Button("Skip All") {
+                                    for conflict in report.reviewConflicts {
+                                        conflictChoices[conflict.id] = .skip
+                                    }
+                                }
+                            }
                         }
                     }
                     if report.mayHaveUnconfirmedServerWrite {

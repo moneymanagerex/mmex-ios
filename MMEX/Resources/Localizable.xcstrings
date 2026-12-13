@@ -1402,9 +1402,6 @@
     "Accounts" : {
 
     },
-    "Accounts (%lld)" : {
-
-    },
     "Acquire Asset" : {
 
     },
@@ -2472,6 +2469,9 @@
           }
         }
       }
+    },
+    "Asset Accounts" : {
+
     },
     "Asset Activity" : {
 
