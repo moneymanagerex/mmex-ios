@@ -189,7 +189,7 @@ struct InvestmentCalculator {
         var lastDate = startStr
         
         for trx in trxRows {
-            let trxDate = trx.transDate.string
+            let trxDate = String(trx.transDate.string.prefix(10)) // date part only
             guard trxDate.count >= 10 else { continue }
             
             if trxDate <= lastDate { continue }
@@ -399,15 +399,29 @@ struct InvestmentCalculator {
         var index: [DataId: [TransactionData]] = [:]
         
         let today = todayString()
+        var skippedNoTrx = 0
+        var skippedDeleted = 0
+        var skippedFuture = 0
+        var added = 0
         for link in links where link.refType == .asset {
             let key = link.refId
             if index[key] == nil { index[key] = [] }
-            if let trx = transactions[link.transId],
-               !trx.deletedTime.isVoid, trx.status != .void,
-               trx.transDate.string <= today {
-                index[key]?.append(trx)
+            guard let trx = transactions[link.transId] else {
+                skippedNoTrx += 1
+                continue
             }
+            if trx.deletedTime.isVoid || trx.status == .void {
+                skippedDeleted += 1
+                continue
+            }
+            if trx.transDate.string.prefix(10) > today {
+                skippedFuture += 1
+                continue
+            }
+            index[key]?.append(trx)
+            added += 1
         }
+        NSLog("[Investment] buildAssetLinkIndex: added=%d skippedNoTrx=%d skippedDeleted=%d skippedFuture=%d", added, skippedNoTrx, skippedDeleted, skippedFuture)
         
         // Sort each asset's transactions by date
         for key in index.keys {
