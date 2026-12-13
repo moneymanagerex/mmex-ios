@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0998152AA1469B2E66E6083E /* StockTradeFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C04B7134DF76A135E5A2C6E9 /* StockTradeFormView.swift */; };
 		11D8FAB192C8246DCD1C836A /* AssetDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F1102EAF7F1EAA8487B91F8 /* AssetDetailView.swift */; };
+		CF2295BD4AD92B1659073396 /* AssetAccountDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B2364A78EEE16E130677BF5 /* AssetAccountDetailView.swift */; };
 		1601BD937C0DF5A26C9DDF33 /* InvestmentAccountListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7989AB232362D935F455CC4C /* InvestmentAccountListView.swift */; };
 		34B3FB2290BAA1727CF2681B /* InvestmentModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24EB61BC3A35375C94ABD043 /* InvestmentModels.swift */; };
 		3BC51CBC2580CDEC7D4053AD /* AssetActivityFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 580D7AA21853AD275C82CFF2 /* AssetActivityFormView.swift */; };
@@ -281,6 +282,7 @@
 		6392E3A80A160A96758DECA9 /* InvestmentCalculator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InvestmentCalculator.swift; sourceTree = "<group>"; };
 		7989AB232362D935F455CC4C /* InvestmentAccountListView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InvestmentAccountListView.swift; sourceTree = "<group>"; };
 		8F1102EAF7F1EAA8487B91F8 /* AssetDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AssetDetailView.swift; sourceTree = "<group>"; };
+		2B2364A78EEE16E130677BF5 /* AssetAccountDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AssetAccountDetailView.swift; sourceTree = "<group>"; };
 		920823F32CA3D16400388AB2 /* tables.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = tables.sql; sourceTree = "<group>"; };
 		920823F52CA498A200388AB2 /* CurrencyHistoryData.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CurrencyHistoryData.swift; sourceTree = "<group>"; };
 		920823F72CA498B500388AB2 /* CurrencyHistoryRepository.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CurrencyHistoryRepository.swift; sourceTree = "<group>"; };
@@ -601,6 +603,7 @@
 				46825873297C4F0231F0727D /* InvestmentTransactionListView.swift */,
 				CB7993B5A0E979BE9D96ACD3 /* StockDetailView.swift */,
 				8F1102EAF7F1EAA8487B91F8 /* AssetDetailView.swift */,
+				2B2364A78EEE16E130677BF5 /* AssetAccountDetailView.swift */,
 				C04B7134DF76A135E5A2C6E9 /* StockTradeFormView.swift */,
 				580D7AA21853AD275C82CFF2 /* AssetActivityFormView.swift */,
 			);
@@ -1570,6 +1573,7 @@
 				44B1F9E36B43B7882D5DB32F /* InvestmentTransactionListView.swift in Sources */,
 				4F09E639C1F89080780477F3 /* StockDetailView.swift in Sources */,
 				11D8FAB192C8246DCD1C836A /* AssetDetailView.swift in Sources */,
+				CF2295BD4AD92B1659073396 /* AssetAccountDetailView.swift in Sources */,
 				0998152AA1469B2E66E6083E /* StockTradeFormView.swift in Sources */,
 				3BC51CBC2580CDEC7D4053AD /* AssetActivityFormView.swift in Sources */,
 			);

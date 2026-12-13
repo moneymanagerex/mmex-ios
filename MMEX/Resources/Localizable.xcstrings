@@ -583,12 +583,22 @@
         }
       }
     },
-    "%lld holding%@ · %lld txn%@" : {
+    "%lld %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld holding%2$@ · %3$lld txn%4$@"
+            "value" : "%1$lld %2$@"
+          }
+        }
+      }
+    },
+    "%lld %@ · %lld txn%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld %2$@ · %3$lld txn%4$@"
           }
         }
       }
@@ -604,9 +614,6 @@
       }
     },
     "%lld over" : {
-
-    },
-    "%lld securities" : {
 
     },
     "%lld txns" : {

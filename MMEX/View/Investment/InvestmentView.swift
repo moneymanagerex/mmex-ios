@@ -103,31 +103,10 @@ struct InvestmentOverviewSection: View {
             if !invVM.assetAccounts.isEmpty {
                 Section(header: Text("Asset Accounts")) {
                     ForEach(invVM.assetAccounts) { summary in
-                        NavigationLink(destination: InvestmentAccountDetailView(accountId: summary.account.id)) {
+                        NavigationLink(destination: AssetAccountDetailView(accountId: summary.account.id)) {
                             InvestmentAccountSummaryRow(summary: summary, pref: pref)
                         }
                     }
-                }
-            }
-            
-            // Recent Activity
-            Section(header: Text("Recent Activity")) {
-                if invVM.filteredTransactions.isEmpty {
-                    InvestmentEmptyRow(message: "No investment activity yet.")
-                } else {
-                    ForEach(invVM.filteredTransactions.prefix(10)) { entry in
-                        InvestmentTransactionEntryRow(entry: entry, pref: pref, vm: vm)
-                    }
-                }
-            }
-            
-            // Quick Links
-            Section(header: Text("Manage")) {
-                NavigationLink(destination: InvestmentAccountListView(invVM: invVM)) {
-                    Label("All Investment Accounts", systemImage: "list.bullet.rectangle")
-                }
-                NavigationLink(destination: InvestmentTransactionListView(invVM: invVM)) {
-                    Label("Full Transaction History", systemImage: "clock.arrow.circlepath")
                 }
             }
         }
