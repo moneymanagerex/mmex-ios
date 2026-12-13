@@ -10,6 +10,8 @@ import SwiftUI
 struct AssetDetailView: View {
     let position: AssetPosition
     @ObservedObject var invVM: InvestmentViewModel
+    @EnvironmentObject var vm: ViewModel
+    @EnvironmentObject var pref: Preference
     
     var body: some View {
         List {
@@ -102,14 +104,14 @@ struct AssetDetailView: View {
             }
             
             // Activity History
-            Section(header: Text("Activity History (\(position.activities.count))")) {
-                if position.activities.isEmpty {
+            Section(header: Text("Activity History (\(displayAssetTransactions.count))")) {
+                if displayAssetTransactions.isEmpty {
                     Text("No linked transactions")
                         .foregroundColor(.secondary)
                         .italic()
                 } else {
-                    ForEach(position.activities) { activity in
-                        AssetActivityRow(activity: activity)
+                    ForEach(displayAssetTransactions) { entry in
+                        InvestmentTransactionEntryRow(entry: entry, pref: pref, vm: vm)
                     }
                 }
             }
@@ -131,6 +133,25 @@ struct AssetDetailView: View {
         }
         .navigationTitle(position.asset.name)
         .navigationBarTitleDisplayMode(.inline)
+    }
+    
+    /// Transactions linked to this asset via TRANSLINK, or fallback to all
+    /// transactions in the associated asset account.
+    private var displayAssetTransactions: [InvestmentTransactionEntry] {
+        let assetLinked = invVM.investmentTransactions.filter {
+            $0.assetId == position.asset.id
+        }
+        if !assetLinked.isEmpty {
+            return assetLinked
+        }
+        // Fallback: show all transactions in the associated asset account
+        if let accountName = position.accountName,
+           let acct = invVM.accountByName(accountName) {
+            return invVM.investmentTransactions.filter {
+                $0.transaction.accountId == acct.id
+            }
+        }
+        return []
     }
     
     private func formatMoney(_ value: Double) -> String {

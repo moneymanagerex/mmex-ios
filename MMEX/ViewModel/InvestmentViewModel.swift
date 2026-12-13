@@ -232,4 +232,8 @@ final class InvestmentViewModel: ObservableObject {
     func transactionsForAsset(_ assetId: DataId) -> [AssetActivity] {
         positionForAsset(assetId)?.activities ?? []
     }
+    
+    func accountByName(_ name: String) -> AccountData? {
+        rawAccounts.values.first { $0.name == name }
+    }
 }

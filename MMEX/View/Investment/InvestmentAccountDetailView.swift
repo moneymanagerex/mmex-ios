@@ -131,18 +131,22 @@ struct InvestmentAccountDetailView: View {
     
     @ViewBuilder
     private var holdingsSection: some View {
+        let isAssetAccount = account?.type == .asset
         let positions = invVM.stockPositions.filter { $0.accountId == accountId }
         let assets = invVM.assetPositions.filter { $0.accountName == account?.name }
         
-        Section(header: Text("Securities (\(positions.count))")) {
-            if positions.isEmpty {
-                Text("No securities in this account")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-            } else {
-                ForEach(positions) { position in
-                    NavigationLink(destination: StockDetailView(position: position, invVM: invVM)) {
-                        InvestmentHoldingsStockRow(position: position, pref: pref)
+        // Only show Securities section for non-asset accounts
+        if !isAssetAccount {
+            Section(header: Text("Securities (\(positions.count))")) {
+                if positions.isEmpty {
+                    Text("No securities in this account")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                } else {
+                    ForEach(positions) { position in
+                        NavigationLink(destination: StockDetailView(position: position, invVM: invVM)) {
+                            InvestmentHoldingsStockRow(position: position, pref: pref)
+                        }
                     }
                 }
             }
