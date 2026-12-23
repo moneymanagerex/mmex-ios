@@ -9,6 +9,7 @@ import SQLite
 @MainActor
 final class OverviewViewModel: ObservableObject {
     @Published private(set) var transactions: [TransactionData] = []
+    @Published private(set) var incomeExpenseTransactions: [TransactionData] = []
     @Published private(set) var previousTransactions: [TransactionData] = []
     @Published private(set) var netWorth: Double = 0
     @Published private(set) var previousNetWorth: Double = 0
@@ -45,24 +46,43 @@ final class OverviewViewModel: ObservableObject {
                 startDate: previousStart,
                 endDate: previousEnd
             )
+            let investmentTransactionIds: Set<DataId>
+            if let database {
+                investmentTransactionIds = Set(TransactionLinkRepository(db: database).load()?.map(\.transId) ?? [])
+            } else {
+                investmentTransactionIds = []
+            }
 
             guard !Task.isCancelled else { return }
             let balances = await Self.loadAccountBalances(db: database, accounts: accounts)
             guard !Task.isCancelled else { return }
 
             self.transactions = currentTransactions
+            self.incomeExpenseTransactions = currentTransactions.filter { !investmentTransactionIds.contains($0.id) }
             self.previousTransactions = oldTransactions
             self.accountBalances = balances
             self.selectedAccountBalance = accountId.isVoid ? 0 : (balances[accountId] ?? 0)
-            self.calculateKPI(from: currentTransactions, previousTransactions: oldTransactions, accounts: accounts, selectedAccountId: accountId)
+            self.calculateKPI(
+                from: currentTransactions,
+                previousTransactions: oldTransactions,
+                investmentTransactionIds: investmentTransactionIds,
+                accounts: accounts,
+                selectedAccountId: accountId
+            )
         }
     }
 
-    private func calculateKPI(from transactions: [TransactionData], previousTransactions: [TransactionData], accounts: [DataId: AccountData], selectedAccountId: DataId) {
-        let income = transactions.filter { $0.transCode == .deposit }.reduce(0) { $0 + $1.transAmount }
-        let expense = transactions.filter { $0.transCode == .withdrawal }.reduce(0) { $0 + $1.transAmount }
-        let previousIncome = previousTransactions.filter { $0.transCode == .deposit }.reduce(0) { $0 + $1.transAmount }
-        let previousExpense = previousTransactions.filter { $0.transCode == .withdrawal }.reduce(0) { $0 + $1.transAmount }
+    private func calculateKPI(from transactions: [TransactionData], previousTransactions: [TransactionData], investmentTransactionIds: Set<DataId>, accounts: [DataId: AccountData], selectedAccountId: DataId) {
+        let operatingTransactions = transactions.filter { !investmentTransactionIds.contains($0.id) }
+        let previousOperatingTransactions = previousTransactions.filter { !investmentTransactionIds.contains($0.id) }
+        let income = operatingTransactions.filter { $0.transCode == .deposit }.reduce(0) { $0 + $1.transAmount }
+        let expense = operatingTransactions.filter { $0.transCode == .withdrawal }.reduce(0) { $0 + $1.transAmount }
+        let previousIncome = previousOperatingTransactions.filter { $0.transCode == .deposit }.reduce(0) { $0 + $1.transAmount }
+        let previousExpense = previousOperatingTransactions.filter { $0.transCode == .withdrawal }.reduce(0) { $0 + $1.transAmount }
+        let cashFlow = transactions.filter { $0.transCode == .deposit || $0.transCode == .withdrawal }
+            .reduce(0) { $0 + ($1.transCode == .deposit ? $1.transAmount : -$1.transAmount) }
+        let previousCashFlow = previousTransactions.filter { $0.transCode == .deposit || $0.transCode == .withdrawal }
+            .reduce(0) { $0 + ($1.transCode == .deposit ? $1.transAmount : -$1.transAmount) }
 
         self.income = income
         self.expense = expense
@@ -75,11 +95,11 @@ final class OverviewViewModel: ObservableObject {
             let oldWorth: Double
             if !accountBalances.isEmpty {
                 worth = accountBalances.values.reduce(0, +)
-                oldWorth = worth - (income - expense - previousIncome + previousExpense)
+                oldWorth = worth - cashFlow + previousCashFlow
             } else {
                 let initialBalance = accounts.values.reduce(0) { $0 + $1.initialBal }
-                worth = income - expense + initialBalance
-                oldWorth = previousIncome - previousExpense + initialBalance
+                worth = cashFlow + initialBalance
+                oldWorth = previousCashFlow + initialBalance
             }
             netWorth = worth
             previousNetWorth = oldWorth
@@ -87,8 +107,8 @@ final class OverviewViewModel: ObservableObject {
         } else {
             // Specific account selected → show that account's balance
             let accountBalance = selectedAccountBalance
-            let periodNet = income - expense
-            let previousPeriodNet = previousIncome - previousExpense
+            let periodNet = cashFlow
+            let previousPeriodNet = previousCashFlow
             let accountOldWorth = accountBalance - periodNet + previousPeriodNet
             netWorth = accountBalance
             previousNetWorth = accountOldWorth

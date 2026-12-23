@@ -129,6 +129,7 @@ extension InsightsViewModel {
 
         Task.detached(priority: .userInitiated) {
             let allTxns = TransactionRepository(db)?.load() ?? []
+            let investmentTransactionIds = Set(TransactionLinkRepository(db: db).load()?.map(\.transId) ?? [])
 
             var items: [BudgetProgressItem] = []
             for snap in snapshots {
@@ -136,6 +137,7 @@ extension InsightsViewModel {
                 let code: TransactionType = isExpense ? .withdrawal : .deposit
                 let actual = allTxns.reduce(0.0) { sum, txn in
                     guard txn.transCode == code, txn.status != .void else { return sum }
+                    guard !investmentTransactionIds.contains(txn.id) else { return sum }
                     guard snap.categoryIds.contains(txn.categId) else { return sum }
                     guard let date = txn.transDate.optDate,
                           periodRange.contains(date) else { return sum }

@@ -30,7 +30,7 @@ struct OverviewView: View {
                     expenseChange: viewModel.expenseChange,
                     selectedFilter: $selectedFilter,
                     formatter: displayFormatter,
-                    transactions: viewModel.transactions
+                    transactions: viewModel.incomeExpenseTransactions
                 )
                 
                 Divider()
@@ -47,11 +47,11 @@ struct OverviewView: View {
                     }
                     .padding(.horizontal)
                     
-                    IncomeExpenseView(stats: viewModel.transactions)
+                    IncomeExpenseView(stats: viewModel.incomeExpenseTransactions)
                         .frame(height: 150)
                         .padding(.horizontal, 4)
                     
-                    InsightsCaptionView(transactions: viewModel.transactions)
+                    InsightsCaptionView(transactions: viewModel.incomeExpenseTransactions)
                         .padding(.horizontal)
                 }
                 
@@ -85,6 +85,9 @@ struct OverviewView: View {
             viewModel.refresh(db: vm.db, accounts: vm.accountList.data.readyValue ?? [:], context: context)
         }
         .onChange(of: context.dateRangePreset) { _, _ in
+            viewModel.refresh(db: vm.db, accounts: vm.accountList.data.readyValue ?? [:], context: context)
+        }
+        .onChange(of: context.dateRangeOffset) { _, _ in
             viewModel.refresh(db: vm.db, accounts: vm.accountList.data.readyValue ?? [:], context: context)
         }
         .onChange(of: context.customStartDate) { _, _ in

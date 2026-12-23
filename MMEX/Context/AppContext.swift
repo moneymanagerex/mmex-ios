@@ -25,6 +25,7 @@ class AppContext: ObservableObject {
     @StoredPreference(key: "app.dateRangePreset", wrappedValue: .thisMonth) private var _dateRangePreset: DateRangePreset
     @StoredPreference(key: "app.customStartDate", wrappedValue: "") private var _customStartDate: String
     @StoredPreference(key: "app.customEndDate", wrappedValue: "") private var _customEndDate: String
+    @StoredPreference(key: "app.dateRangeOffset", wrappedValue: 0) private var _dateRangeOffset: Int
 
     var selectedAccountId: DataId {
         get { _selectedAccountId }
@@ -41,8 +42,18 @@ class AppContext: ObservableObject {
         set {
             if _dateRangePreset != newValue {
                 _dateRangePreset = newValue
+                _dateRangeOffset = 0
                 objectWillChange.send()
             }
+        }
+    }
+
+    var dateRangeOffset: Int {
+        get { _dateRangeOffset }
+        set {
+            guard _dateRangeOffset != newValue else { return }
+            _dateRangeOffset = newValue
+            objectWillChange.send()
         }
     }
 
@@ -67,33 +78,96 @@ class AppContext: ObservableObject {
     }
 
     var effectiveStartDate: Date? {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
         switch dateRangePreset {
-        case .today:      return Calendar.current.startOfDay(for: Date())
-        case .thisWeek:   return Calendar.current.date(byAdding: .day, value: -7, to: Date())
-        case .thisMonth:  return Calendar.current.date(byAdding: .month, value: -1, to: Date())
-        case .thisYear:   return Calendar.current.date(byAdding: .year, value: -1, to: Date())
+        case .today:
+            return calendar.date(byAdding: .day, value: dateRangeOffset, to: today)
+        case .thisWeek:
+            guard let weekStart = calendar.dateInterval(of: .weekOfYear, for: today)?.start else { return nil }
+            return calendar.date(byAdding: .weekOfYear, value: dateRangeOffset, to: weekStart)
+        case .thisMonth:
+            guard let monthStart = calendar.dateInterval(of: .month, for: today)?.start else { return nil }
+            return calendar.date(byAdding: .month, value: dateRangeOffset, to: monthStart)
+        case .thisYear:
+            guard let yearStart = calendar.dateInterval(of: .year, for: today)?.start else { return nil }
+            return calendar.date(byAdding: .year, value: dateRangeOffset, to: yearStart)
         case .all:        return nil
         case .custom:     return DateString(customStartDate).optDate
         }
     }
 
     var effectiveEndDate: Date? {
+        guard let start = effectiveStartDate else {
+            return dateRangePreset == .custom ? DateString(customEndDate).optDate : nil
+        }
+        let calendar = Calendar.current
         switch dateRangePreset {
-        case .today, .thisWeek, .thisMonth, .thisYear: return Date()
+        case .today: return start
+        case .thisWeek:
+            let weekEnd = calendar.date(byAdding: .day, value: 6, to: start) ?? start
+            return min(weekEnd, Date())
+        case .thisMonth:
+            let nextMonth = calendar.date(byAdding: .month, value: 1, to: start) ?? start
+            let monthEnd = calendar.date(byAdding: .day, value: -1, to: nextMonth) ?? start
+            return min(monthEnd, Date())
+        case .thisYear:
+            let nextYear = calendar.date(byAdding: .year, value: 1, to: start) ?? start
+            let yearEnd = calendar.date(byAdding: .day, value: -1, to: nextYear) ?? start
+            return min(yearEnd, Date())
         case .all:        return nil
         case .custom:     return DateString(customEndDate).optDate
         }
+    }
+
+    func selectDateRange(_ preset: DateRangePreset) {
+        dateRangeOffset = 0
+        dateRangePreset = preset
+    }
+
+    func canStepDateRange(by offset: Int) -> Bool {
+        guard dateRangePreset != .all,
+              let currentStart = effectiveStartDate,
+              let currentEnd = effectiveEndDate else { return false }
+        if dateRangePreset != .custom {
+            return dateRangeOffset + offset <= 0
+        }
+        let calendar = Calendar.current
+        let span = max(1, (calendar.dateComponents([.day], from: currentStart, to: currentEnd).day ?? 0) + 1)
+        guard let nextStart = calendar.date(byAdding: .day, value: offset * span, to: currentStart) else { return false }
+        guard let nextEnd = calendar.date(byAdding: .day, value: offset * span, to: currentEnd) else { return false }
+        let today = calendar.startOfDay(for: Date())
+        return nextStart <= today && nextEnd <= today
+    }
+
+    func stepDateRange(by offset: Int) {
+        guard canStepDateRange(by: offset) else { return }
+        if dateRangePreset != .custom {
+            dateRangeOffset += offset
+            return
+        }
+        guard let start = effectiveStartDate, let end = effectiveEndDate else { return }
+        let calendar = Calendar.current
+        let span = max(1, (calendar.dateComponents([.day], from: start, to: end).day ?? 0) + 1)
+        guard let newStart = calendar.date(byAdding: .day, value: offset * span, to: start),
+              let newEnd = calendar.date(byAdding: .day, value: offset * span, to: end) else { return }
+        customStartDate = DateString(newStart).string
+        customEndDate = DateString(newEnd).string
     }
 
     var isAllAccounts: Bool { selectedAccountId.isVoid }
 
     var previousPeriodStart: Date? {
         guard let start = effectiveStartDate else { return nil }
+        if dateRangePreset == .custom, let end = effectiveEndDate {
+            let days = (Calendar.current.dateComponents([.day], from: start, to: end).day ?? 0) + 1
+            return Calendar.current.date(byAdding: .day, value: -max(days, 1), to: start)
+        }
         switch dateRangePreset {
         case .today:
             return Calendar.current.date(byAdding: .day, value: -1, to: start)
         case .thisWeek:
-            return Calendar.current.date(byAdding: .day, value: -7, to: start)
+            return Calendar.current.date(byAdding: .weekOfYear, value: -1, to: start)
         case .thisMonth:
             return Calendar.current.date(byAdding: .month, value: -1, to: start)
         case .thisYear:
@@ -104,18 +178,7 @@ class AppContext: ObservableObject {
     }
 
     var previousPeriodEnd: Date? {
-        guard let start = previousPeriodStart else { return nil }
-        switch dateRangePreset {
-        case .today:
-            return start
-        case .thisWeek:
-            return Calendar.current.date(byAdding: .day, value: 6, to: start)
-        case .thisMonth:
-            return Calendar.current.date(byAdding: .month, value: 1, to: start)?.addingTimeInterval(-1)
-        case .thisYear:
-            return Calendar.current.date(byAdding: .year, value: 1, to: start)?.addingTimeInterval(-1)
-        default:
-            return nil
-        }
+        guard let start = effectiveStartDate else { return nil }
+        return Calendar.current.date(byAdding: .day, value: -1, to: start)
     }
 }

@@ -7179,7 +7179,6 @@
       }
     },
     "End Date" : {
-      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -7248,9 +7247,6 @@
           }
         }
       }
-    },
-    "End Dates" : {
-
     },
     "Enter" : {
       "localizations" : {
