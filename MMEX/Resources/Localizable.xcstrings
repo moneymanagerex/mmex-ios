@@ -603,6 +603,9 @@
         }
       }
     },
+    "%lld holding(s) without a current price; excluded from estimated value and gain." : {
+
+    },
     "%lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -4288,6 +4291,9 @@
         }
       }
     },
+    "Couldn’t Load Investments" : {
+
+    },
     "Create" : {
       "localizations" : {
         "cs" : {
@@ -7540,6 +7546,9 @@
         }
       }
     },
+    "Estimated Value" : {
+
+    },
     "Everyday account" : {
       "localizations" : {
         "zh-Hans" : {
@@ -8196,6 +8205,9 @@
       }
     },
     "Gain %" : {
+
+    },
+    "Gain on priced holdings" : {
 
     },
     "Gain vs Stored Value" : {
@@ -10543,6 +10555,9 @@
           }
         }
       }
+    },
+    "Loading investments…" : {
+
     },
     "Loading scheduled transactions..." : {
       "localizations" : {
@@ -14210,9 +14225,6 @@
           }
         }
       }
-    },
-    "Search holdings" : {
-
     },
     "Search transactions" : {
 
@@ -17935,9 +17947,6 @@
 
     },
     "Unrealized Gain/Loss" : {
-
-    },
-    "Unrealized P&L" : {
 
     },
     "Upcoming" : {
