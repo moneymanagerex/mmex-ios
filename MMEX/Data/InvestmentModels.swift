@@ -221,6 +221,14 @@ struct InvestmentOverviewData {
 
 // MARK: - Investment Account Summary
 
+struct InvestmentCurrencyTotals: Identifiable {
+    var id: DataId { currencyId }
+    let currencyId: DataId
+    let marketValue: Double
+    let costBasis: Double
+    let gain: Double
+}
+
 struct InvestmentAccountSummary: Identifiable {
     var id: DataId { account.id }
     let account: AccountData
@@ -230,6 +238,7 @@ struct InvestmentAccountSummary: Identifiable {
     let totalCostBasis: Double
     let transactionCount: Int
     let unrealizedGain: Double
+    var currencyTotals: [InvestmentCurrencyTotals] = []
     
     var holdingCount: Int { stockCount + assetCount }
     var holdingLabel: String {

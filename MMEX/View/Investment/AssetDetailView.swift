@@ -170,7 +170,6 @@ struct AssetDetailView: View {
         let sorted = transactions.sorted { $0.transDate.string > $1.transDate.string }
         
         // Build activities with running balance
-        var runningBalance = position.storedValue
         var activities: [AssetActivity] = []
         
         for trx in sorted {
@@ -180,7 +179,6 @@ struct AssetDetailView: View {
             case .withdrawal: amount = trx.transAmount  // money spent = acquisition
             case .deposit:    amount = trx.transAmount  // money received = disposal
             case .transfer:   amount = trx.transAmount
-            default:          amount = trx.transAmount
             }
             
             activities.append(AssetActivity(

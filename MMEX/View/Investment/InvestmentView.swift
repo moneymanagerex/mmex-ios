@@ -41,7 +41,23 @@ struct InvestmentView: View {
             .padding(.horizontal)
             .padding(.top, 6)
             .padding(.bottom, 4)
-            
+
+            Group {
+            if invVM.isLoading && !invVM.hasLoadedData {
+                ProgressView("Loading investments…").frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let error = invVM.loadError, !invVM.hasLoadedData {
+                VStack(spacing: 12) {
+                    ContentUnavailableView("Couldn’t Load Investments", systemImage: "exclamationmark.triangle", description: Text(error))
+                    Button("Retry") { invVM.loadAll(from: vm) }
+                }
+            } else {
+            if let error = invVM.loadError {
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .font(.footnote)
+                    .foregroundColor(.orange)
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+            }
             switch selectedSection {
             case 0:
                 InvestmentOverviewSection(invVM: invVM)
@@ -52,6 +68,22 @@ struct InvestmentView: View {
             default:
                 EmptyView()
             }
+            }
+            }
+        }
+        .searchable(
+            text: $invVM.searchText,
+            placement: .toolbar,
+            prompt: searchPrompt
+        )
+        .modifier(MinimizedInvestmentSearchToolbar())
+    }
+
+    private var searchPrompt: String {
+        switch selectedSection {
+        case 0: "Search accounts"
+        case 1: "Search holdings"
+        default: "Search activity"
         }
     }
     
@@ -74,6 +106,21 @@ struct InvestmentView: View {
     }
 }
 
+private struct MinimizedInvestmentSearchToolbar: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+#if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            content.searchToolbarBehavior(.minimize)
+        } else {
+            content
+        }
+#else
+        content
+#endif
+    }
+}
+
 // MARK: - Overview Section
 
 struct InvestmentOverviewSection: View {
@@ -85,13 +132,13 @@ struct InvestmentOverviewSection: View {
         List {
             // Summary Card
             Section {
-                PortfolioOverviewCard(summary: invVM.portfolioSummary, pref: pref)
+                PortfolioOverviewCard(summary: invVM.portfolioSummary, pref: pref, currencyBreakdown: currencyBreakdown)
             }
             
             // Investment Accounts
-            if !invVM.brokerageAccounts.isEmpty {
+            if !filteredBrokerageAccounts.isEmpty {
                 Section(header: Text("Investment Accounts")) {
-                    ForEach(invVM.brokerageAccounts) { summary in
+                    ForEach(filteredBrokerageAccounts) { summary in
                         NavigationLink(destination: InvestmentAccountDetailView(accountId: summary.account.id)) {
                             InvestmentAccountSummaryRow(summary: summary, pref: pref)
                         }
@@ -100,13 +147,18 @@ struct InvestmentOverviewSection: View {
             }
             
             // Asset Accounts
-            if !invVM.assetAccounts.isEmpty {
+            if !filteredAssetAccounts.isEmpty {
                 Section(header: Text("Asset Accounts")) {
-                    ForEach(invVM.assetAccounts) { summary in
+                    ForEach(filteredAssetAccounts) { summary in
                         NavigationLink(destination: AssetAccountDetailView(accountId: summary.account.id)) {
                             InvestmentAccountSummaryRow(summary: summary, pref: pref)
                         }
                     }
+                }
+            }
+            if !invVM.searchText.isEmpty && filteredBrokerageAccounts.isEmpty && filteredAssetAccounts.isEmpty {
+                Section {
+                    InvestmentEmptyRow(message: "No investment accounts match your search.")
                 }
             }
         }
@@ -114,6 +166,50 @@ struct InvestmentOverviewSection: View {
         .refreshable {
             invVM.loadAll(from: vm)
         }
+    }
+
+    private var currencyBreakdown: [(code: String, value: Double, cost: Double, gain: Double)] {
+        guard
+            let baseCurrencyId = vm.infotableList.baseCurrencyId.readyValue,
+            let baseCurrency = vm.currencyList.info.readyValue?[baseCurrencyId]
+        else { return [] }
+        var totals: [DataId: (value: Double, cost: Double, gain: Double)] = [:]
+        for position in invVM.stockPositions where position.priceAvailable {
+            var total = totals[position.currencyId, default: (0, 0, 0)]
+            total.value += position.marketValue ?? 0
+            total.cost += position.costBasis
+            total.gain += position.unrealizedGain ?? 0
+            totals[position.currencyId] = total
+        }
+        for position in invVM.assetPositions where position.currentValue != nil {
+            var total = totals[position.currencyId, default: (0, 0, 0)]
+            total.value += position.currentValue ?? 0
+            total.cost += position.netCostBasis
+            total.gain += position.gain ?? 0
+            totals[position.currencyId] = total
+        }
+        var baseTotals = (value: 0.0, cost: 0.0, gain: 0.0)
+        for (id, total) in totals {
+            guard let currency = vm.currencyList.info.readyValue?[id],
+                  currency.baseConvRate.isFinite, currency.baseConvRate > 0 else { return [] }
+            baseTotals.value += total.value * currency.baseConvRate
+            baseTotals.cost += total.cost * currency.baseConvRate
+            baseTotals.gain += total.gain * currency.baseConvRate
+        }
+        return [(baseCurrency.symbol, baseTotals.value, baseTotals.cost, baseTotals.gain)]
+    }
+
+    private var filteredBrokerageAccounts: [InvestmentAccountSummary] {
+        matchingAccounts(invVM.brokerageAccounts)
+    }
+
+    private var filteredAssetAccounts: [InvestmentAccountSummary] {
+        matchingAccounts(invVM.assetAccounts)
+    }
+
+    private func matchingAccounts(_ accounts: [InvestmentAccountSummary]) -> [InvestmentAccountSummary] {
+        guard !invVM.searchText.isEmpty else { return accounts }
+        return accounts.filter { $0.account.name.localizedCaseInsensitiveContains(invVM.searchText) }
     }
 }
 
@@ -153,7 +249,6 @@ struct InvestmentHoldingsSection: View {
             }
         }
         .listStyle(.insetGrouped)
-        .searchable(text: $invVM.searchText, prompt: "Search holdings")
         .refreshable {
             invVM.loadAll(from: vm)
         }
@@ -199,16 +294,17 @@ struct InvestmentActivitySection: View {
 struct PortfolioOverviewCard: View {
     let summary: PortfolioSummary
     @ObservedObject var pref: Preference
+    var currencyBreakdown: [(code: String, value: Double, cost: Double, gain: Double)] = []
     
     var body: some View {
         VStack(spacing: 14) {
             // Top: Total market value and P&L
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Market Value")
+                    Text("Estimated Value")
                         .font(.caption)
                         .foregroundColor(.secondary)
-                    Text(formattedMoney(summary.totalMarketValue))
+                    Text(displayBreakdown(currencyBreakdown.map { "\($0.code) \(formattedMoney($0.value))" }))
                         .font(.title2)
                         .fontWeight(.bold)
                 }
@@ -216,26 +312,35 @@ struct PortfolioOverviewCard: View {
                 Spacer()
                 
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("Unrealized P&L")
+                    Text("Gain on priced holdings")
                         .font(.caption)
                         .foregroundColor(.secondary)
-                    Text((summary.totalUnrealizedGain >= 0 ? "+" : "") + formattedMoney(summary.totalUnrealizedGain))
+                    Text(displayBreakdown(currencyBreakdown.map { "\($0.code) \($0.gain >= 0 ? "+" : "")\(formattedMoney($0.gain))" }))
                         .font(.title3)
                         .fontWeight(.semibold)
-                        .foregroundColor(pref.theme.changeColor(for: summary.totalUnrealizedGain))
-                    if summary.totalCostBasis > 0 {
-                        Text(String(format: "%+.1f%%", summary.totalUnrealizedGain / summary.totalCostBasis * 100))
+                        .foregroundColor(currencyBreakdown.count == 1
+                            ? pref.theme.changeColor(for: currencyBreakdown[0].gain)
+                            : .secondary)
+                    if currencyBreakdown.count == 1, let currency = currencyBreakdown.first, currency.cost > 0 {
+                        Text(String(format: "%+.1f%%", currency.gain / currency.cost * 100))
                             .font(.caption)
-                            .foregroundColor(pref.theme.changeColor(for: summary.totalUnrealizedGain))
+                            .foregroundColor(pref.theme.changeColor(for: currency.gain))
                     }
                 }
             }
             
             Divider()
+
+            if summary.positionsWithoutPrices > 0 {
+                Text("\(summary.positionsWithoutPrices) holding(s) without a current price; excluded from estimated value and gain.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             
             // Middle: Cost basis breakdown
             HStack(spacing: 0) {
-                OverviewMetric(label: "Cost Basis", value: formattedMoney(summary.totalCostBasis))
+                OverviewMetric(label: "Priced Cost", value: displayBreakdown(currencyBreakdown.map { "\($0.code) \(formattedMoney($0.cost))" }))
                 OverviewMetric(label: "Positions", value: "\(summary.totalPositions)")
                 OverviewMetric(label: "Priced", value: "\(summary.positionsWithPrices)/\(summary.totalPositions)")
             }
@@ -249,9 +354,13 @@ struct PortfolioOverviewCard: View {
     
     private func formattedMoney(_ value: Double) -> String {
         let f = NumberFormatter()
-        f.numberStyle = .currency
-        f.maximumFractionDigits = 0
-        return f.string(from: NSNumber(value: value)) ?? "$0"
+        f.numberStyle = .decimal
+        f.maximumFractionDigits = 2
+        return f.string(from: NSNumber(value: value)) ?? "0"
+    }
+
+    private func displayBreakdown(_ values: [String]) -> String {
+        values.isEmpty ? "—" : values.joined(separator: " · ")
     }
 }
 
@@ -277,6 +386,7 @@ struct OverviewMetric: View {
 struct InvestmentAccountSummaryRow: View {
     let summary: InvestmentAccountSummary
     @ObservedObject var pref: Preference
+    @EnvironmentObject var vm: ViewModel
     
     var body: some View {
         HStack {
@@ -297,25 +407,30 @@ struct InvestmentAccountSummaryRow: View {
             Spacer()
             
             VStack(alignment: .trailing, spacing: 2) {
-                Text(formattedMoney(summary.totalMarketValue))
+                Text(currencyAmounts(for: \.marketValue))
                     .font(.subheadline)
                     .fontWeight(.medium)
-                let gain = summary.unrealizedGain
-                if gain != 0 {
-                    Text((gain >= 0 ? "+" : "") + formattedMoney(gain))
+                if summary.currencyTotals.contains(where: { $0.gain != 0 }) {
+                    Text(currencyAmounts(for: \.gain, includeSign: true))
                         .font(.caption)
-                        .foregroundColor(pref.theme.changeColor(for: gain))
+                        .foregroundColor(summary.currencyTotals.count == 1 ? pref.theme.changeColor(for: summary.currencyTotals[0].gain) : .secondary)
                 }
             }
         }
         .padding(.vertical, 2)
     }
     
-    private func formattedMoney(_ value: Double) -> String {
-        let f = NumberFormatter()
-        f.numberStyle = .currency
-        f.maximumFractionDigits = 0
-        return f.string(from: NSNumber(value: value)) ?? "$0"
+    private func currencyAmounts(for keyPath: KeyPath<InvestmentCurrencyTotals, Double>, includeSign: Bool = false) -> String {
+        guard let baseCurrencyId = vm.infotableList.baseCurrencyId.readyValue,
+              let baseCurrency = vm.currencyList.info.readyValue?[baseCurrencyId] else { return "—" }
+        var baseAmount = 0.0
+        for totals in summary.currencyTotals {
+            guard let currency = vm.currencyList.info.readyValue?[totals.currencyId],
+                  currency.baseConvRate.isFinite, currency.baseConvRate > 0 else { return "—" }
+            baseAmount += totals[keyPath: keyPath] * currency.baseConvRate
+        }
+        let formatted = baseAmount.formatted(by: baseCurrency.formatter)
+        return "\(baseCurrency.symbol) \(includeSign && baseAmount >= 0 ? "+" : "")\(formatted)"
     }
 }
 

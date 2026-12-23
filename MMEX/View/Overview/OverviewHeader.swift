@@ -13,6 +13,8 @@ struct OverviewHeader: View {
     @EnvironmentObject var context: AppContext
     
     @State private var showingCustomDatePicker = false
+    @State private var customStartDraft = Date()
+    @State private var customEndDraft = Date()
     let formatter: CurrencyFormatter?
     let accountBalances: [DataId: Double]
     
@@ -31,17 +33,19 @@ struct OverviewHeader: View {
                 
                 // 左右导航
                 HStack(spacing: 8) {
-                    Button(action: { stepDate(by: -1) }) {
+                    Button(action: { context.stepDateRange(by: -1) }) {
                         Image(systemName: "chevron.left")
                             .font(.headline)
                     }
                     .buttonStyle(.plain)
+                    .disabled(!context.canStepDateRange(by: -1))
                     
-                    Button(action: { stepDate(by: 1) }) {
+                    Button(action: { context.stepDateRange(by: 1) }) {
                         Image(systemName: "chevron.right")
                             .font(.headline)
                     }
                     .buttonStyle(.plain)
+                    .disabled(!context.canStepDateRange(by: 1))
                 }
             }
             .padding(.horizontal, 16)
@@ -54,7 +58,7 @@ struct OverviewHeader: View {
                         if preset != .custom && preset != .all {
                             Button(preset.rawValue) {
                                 withAnimation {
-                                    context.dateRangePreset = preset
+                                context.selectDateRange(preset)
                                 }
                             }
                             .font(.caption)
@@ -171,13 +175,11 @@ struct OverviewHeader: View {
             ForEach(DateRangePreset.allCases, id: \.self) { preset in
                 if preset == .custom {
                     Button("Custom Range") {
-                        showingCustomDatePicker = true
+                        openCustomDatePicker()
                     }
                 } else {
                     Button(preset.rawValue) {
-                        withAnimation {
-                            context.dateRangePreset = preset
-                        }
+                        withAnimation { context.selectDateRange(preset) }
                     }
                 }
             }
@@ -194,43 +196,32 @@ struct OverviewHeader: View {
     }
     
     private var dateRangeDisplayString: String {
+        let start = context.effectiveStartDate
+        let end = context.effectiveEndDate
         switch context.dateRangePreset {
-        case .today:     return "Today"
-        case .thisWeek:  return "This Week"
-        case .thisMonth: return DateFormatter.monthYear.string(from: Date())
-        case .thisYear:  return DateFormatter.year.string(from: Date())
+        case .today:
+            guard context.dateRangeOffset != 0, let start else { return "Today" }
+            return DateFormatter.shortDate.string(from: start)
+        case .thisWeek:
+            guard let start, let end else { return "This Week" }
+            return "\(DateFormatter.shortDate.string(from: start)) – \(DateFormatter.shortDate.string(from: end))"
+        case .thisMonth: return start.map { DateFormatter.monthYear.string(from: $0) } ?? "This Month"
+        case .thisYear:  return start.map { DateFormatter.year.string(from: $0) } ?? "This Year"
         case .all:       return "All Time"
-        case .custom:    return "Custom"
+        case .custom:
+            guard let start, let end else { return "Choose Dates" }
+            return "\(DateFormatter.shortDate.string(from: start)) – \(DateFormatter.shortDate.string(from: end))"
         }
     }
     
     // MARK: - Actions
-    
-    private func stepDate(by offset: Int) {
+
+    private func openCustomDatePicker() {
         let calendar = Calendar.current
-        let currentStart = context.effectiveStartDate ?? Date()
-        let currentEnd = context.effectiveEndDate ?? Date()
-        var newStart: Date?
-        var newEnd: Date?
-        
-        switch context.dateRangePreset {
-        case .today, .thisWeek:
-            newStart = calendar.date(byAdding: .day, value: offset * 7, to: currentStart)
-            newEnd = calendar.date(byAdding: .day, value: offset * 7, to: currentEnd)
-        case .thisMonth:
-            newStart = calendar.date(byAdding: .month, value: offset, to: currentStart)
-            newEnd = calendar.date(byAdding: .month, value: offset, to: currentEnd)
-        case .thisYear:
-            newStart = calendar.date(byAdding: .year, value: offset, to: currentStart)
-            newEnd = calendar.date(byAdding: .year, value: offset, to: currentEnd)
-        default:
-            return
-        }
-        
-        guard let start = newStart, let end = newEnd else { return }
-        context.dateRangePreset = .custom
-        context.customStartDate = DateString(start).string
-        context.customEndDate = DateString(end).string
+        let today = calendar.startOfDay(for: Date())
+        customStartDraft = context.effectiveStartDate ?? calendar.date(byAdding: .day, value: -29, to: today) ?? today
+        customEndDraft = context.effectiveEndDate ?? today
+        showingCustomDatePicker = true
     }
     
     // MARK: - Custom Date Picker Sheet
@@ -239,22 +230,37 @@ struct OverviewHeader: View {
         NavigationView {
             VStack {
                 DatePicker("Start Date", selection: Binding(
-                    get: { context.effectiveStartDate ?? Date() },
-                    set: { context.customStartDate = DateString($0).string }
-                ), displayedComponents: .date)
-                DatePicker("End Dates", selection: Binding(
-                    get: { context.effectiveEndDate ?? Date() },
-                    set: { context.customEndDate = DateString($0).string }
-                ), displayedComponents: .date)
+                    get: { customStartDraft },
+                    set: {
+                        customStartDraft = $0
+                        if Calendar.current.startOfDay(for: $0) > customEndDraft {
+                            customEndDraft = $0
+                        }
+                    }
+                ), in: ...Date(), displayedComponents: .date)
+                DatePicker("End Date", selection: Binding(
+                    get: { customEndDraft },
+                    set: {
+                        customEndDraft = $0
+                        if Calendar.current.startOfDay(for: $0) < customStartDraft {
+                            customStartDraft = $0
+                        }
+                    }
+                ), in: ...Date(), displayedComponents: .date)
                 Spacer()
             }
             .padding()
             .navigationTitle("Custom Range")
             .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { showingCustomDatePicker = false }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
+                        context.customStartDate = DateString(customStartDraft).string
+                        context.customEndDate = DateString(customEndDraft).string
+                        context.selectDateRange(.custom)
                         showingCustomDatePicker = false
-                        context.dateRangePreset = .custom
                     }
                 }
             }
@@ -273,6 +279,13 @@ extension DateFormatter {
     static let year: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy"
+        return formatter
+    }()
+
+    static let shortDate: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
         return formatter
     }()
 }

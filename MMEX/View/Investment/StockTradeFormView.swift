@@ -215,7 +215,7 @@ struct StockTradeFormView: View {
         } message: {
             Text(errorMessage)
         }
-        .onChange(of: isSaved) { saved in
+        .onChange(of: isSaved) { _, saved in
             if saved { dismiss() }
         }
     }
