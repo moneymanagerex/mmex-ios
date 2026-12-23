@@ -36,13 +36,13 @@ struct AssetActivityFormView: View {
     private var availableAssets: [AssetData] {
         vm.assetList.data.readyValue?.values.filter {
             $0.status == .open
-        }.flatMap { $0 } ?? []
+        } ?? []
     }
     
     private var checkingAccounts: [AccountData] {
         vm.accountList.data.readyValue?.values.filter {
             $0.type == .checking || $0.type == .cash || $0.type == .asset
-        }.flatMap { $0 } ?? []
+        } ?? []
     }
     
     private var parsedAmount: Double {
@@ -154,7 +154,7 @@ struct AssetActivityFormView: View {
         } message: {
             Text(errorMessage)
         }
-        .onChange(of: isSaved) { saved in
+        .onChange(of: isSaved) { _, saved in
             if saved { dismiss() }
         }
     }

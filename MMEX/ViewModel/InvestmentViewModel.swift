@@ -21,6 +21,7 @@ final class InvestmentViewModel: ObservableObject {
     
     @Published var isLoading = false
     @Published var loadError: String? = nil
+    @Published private(set) var hasLoadedData = false
     
     // Filters
     @Published var searchText: String = ""
@@ -43,49 +44,52 @@ final class InvestmentViewModel: ObservableObject {
         loadError = nil
         
         guard let db = vm.db else {
+            loadError = "No database connection is available."
             isLoading = false
             return
         }
         
-        // Load stocks
+        // Read every source before replacing the current snapshot. A failed query
+        // must not look like a valid empty investment portfolio.
         let stockRepo = StockRepository(db: db)
-        let stocks: [StockData] = stockRepo.select(from: StockRepository.table) ?? []
-        rawStocks = Dictionary(uniqueKeysWithValues: stocks.map { ($0.id, $0) })
-        
-        // Load assets
         let assetRepo = AssetRepository(db: db)
-        let assets: [AssetData] = assetRepo.select(from: AssetRepository.table) ?? []
-        rawAssets = Dictionary(uniqueKeysWithValues: assets.map { ($0.id, $0) })
-        
-        // Load accounts
         let accountRepo = AccountRepository(db: db)
-        let accounts: [AccountData] = accountRepo.select(from: AccountRepository.table) ?? []
-        rawAccounts = Dictionary(uniqueKeysWithValues: accounts.map { ($0.id, $0) })
-        
-        // Load transactions (non-deleted)
         let transRepo = TransactionRepository(db: db)
-        let trans: [TransactionData] = transRepo.select(
+        let stockResult: [StockData]? = stockRepo.select(from: StockRepository.table)
+        let assetResult: [AssetData]? = assetRepo.select(from: AssetRepository.table)
+        let accountResult: [AccountData]? = accountRepo.select(from: AccountRepository.table)
+        let transactionResult: [TransactionData]? = transRepo.select(
             from: TransactionRepository.table.filter(
                 TransactionRepository.col_deletedTime == nil || TransactionRepository.col_deletedTime == ""
             )
-        ) ?? []
-        rawTransactions = Dictionary(uniqueKeysWithValues: trans.map { ($0.id, $0) })
-        
-        // Load transaction links
-        let linkRepo = TransactionLinkRepository(db: db)
-        rawLinks = linkRepo.load() ?? []
-        
-        // Load share info
-        let shareRepo = TransactionShareRepository(db: db)
-        let shares: [TransactionShareData] = shareRepo.load() ?? []
+        )
+        let linkResult: [TransactionLinkData]? = TransactionLinkRepository(db: db).load()
+        let shareResult: [TransactionShareData]? = TransactionShareRepository(db: db).load()
+        let historyResult: [StockHistoryData]? = StockHistoryRepository(db: db).select(from: StockHistoryRepository.table)
+        guard
+            let stocks = stockResult,
+            let assets = assetResult,
+            let accounts = accountResult,
+            let transactions = transactionResult,
+            let links = linkResult,
+            let shares = shareResult,
+            let history = historyResult
+        else {
+            loadError = "Investment data could not be read. Pull to refresh and try again."
+            isLoading = false
+            return
+        }
+
+        rawStocks = Dictionary(uniqueKeysWithValues: stocks.map { ($0.id, $0) })
+        rawAssets = Dictionary(uniqueKeysWithValues: assets.map { ($0.id, $0) })
+        rawAccounts = Dictionary(uniqueKeysWithValues: accounts.map { ($0.id, $0) })
+        rawTransactions = Dictionary(uniqueKeysWithValues: transactions.map { ($0.id, $0) })
+        rawLinks = links
         rawShareInfo = Dictionary(uniqueKeysWithValues: shares.map { ($0.transId, $0) })
-        
-        // Load stock history
-        let histRepo = StockHistoryRepository(db: db)
-        let history: [StockHistoryData] = histRepo.select(from: StockHistoryRepository.table) ?? []
         rawStockHistoryArray = history
-        
+
         computePositions()
+        hasLoadedData = true
         isLoading = false
     }
     

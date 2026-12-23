@@ -101,15 +101,16 @@ struct InvestmentCalculator {
         
         let price: Double
         
-        // Align with Web: stored price (>= 0) takes priority, otherwise use history value
-        if storedPrice >= 0 && storedPrice.isFinite {
+        // A zero CURRENTPRICE is MMEX's usual unset value. Use an explicit
+        // positive quote first, then the latest valid history quote.
+        if storedPrice > 0 && storedPrice.isFinite {
             price = storedPrice
-        } else if let histPrice = priceFromHistory, histPrice.isFinite {
+        } else if let histPrice = priceFromHistory, histPrice > 0, histPrice.isFinite {
             price = histPrice
         } else {
-            price = 0
+            price = -1
         }
-        let priceAvailable = price.isFinite && price >= 0
+        let priceAvailable = price.isFinite && price > 0
         
         let marketValue = priceAvailable ? quantity * price : nil
         let averageCost = quantity > 0 ? basis / quantity : 0
@@ -336,13 +337,31 @@ struct InvestmentCalculator {
                 transactions[link.transId]?.accountId == account.id
             }
             
-            let stockValue = accountStockPositions.reduce(0.0) { $0 + $1.displayMarketValue }
-            let stockBasis = accountStockPositions.reduce(0.0) { $0 + $1.costBasis }
-            let stockGain = accountStockPositions.reduce(0.0) { $0 + ($1.unrealizedGain ?? 0) }
+            let pricedStocks = accountStockPositions.filter(\.priceAvailable)
+            let valuedAssets = accountAssetPositions.filter { $0.currentValue != nil }
+            let stockValue = pricedStocks.reduce(0.0) { $0 + ($1.marketValue ?? 0) }
+            let stockBasis = pricedStocks.reduce(0.0) { $0 + $1.costBasis }
+            let stockGain = pricedStocks.reduce(0.0) { $0 + ($1.unrealizedGain ?? 0) }
             
-            let assetValue = accountAssetPositions.reduce(0.0) { $0 + ($1.currentValue ?? $1.storedValue) }
-            let assetBasis = accountAssetPositions.reduce(0.0) { $0 + $1.netCostBasis }
-            let assetGain = accountAssetPositions.reduce(0.0) { $0 + ($1.gain ?? 0) }
+            let assetValue = valuedAssets.reduce(0.0) { $0 + ($1.currentValue ?? 0) }
+            let assetBasis = valuedAssets.reduce(0.0) { $0 + $1.netCostBasis }
+            let assetGain = valuedAssets.reduce(0.0) { $0 + ($1.gain ?? 0) }
+
+            var currencyTotals: [DataId: (value: Double, cost: Double, gain: Double)] = [:]
+            for position in pricedStocks {
+                var totals = currencyTotals[position.currencyId, default: (0, 0, 0)]
+                totals.value += position.marketValue ?? 0
+                totals.cost += position.costBasis
+                totals.gain += position.unrealizedGain ?? 0
+                currencyTotals[position.currencyId] = totals
+            }
+            for position in valuedAssets {
+                var totals = currencyTotals[position.currencyId, default: (0, 0, 0)]
+                totals.value += position.currentValue ?? 0
+                totals.cost += position.netCostBasis
+                totals.gain += position.gain ?? 0
+                currencyTotals[position.currencyId] = totals
+            }
             
             return InvestmentAccountSummary(
                 account: account,
@@ -351,7 +370,10 @@ struct InvestmentCalculator {
                 totalMarketValue: stockValue + assetValue,
                 totalCostBasis: stockBasis + assetBasis,
                 transactionCount: accountLinks.count,
-                unrealizedGain: stockGain + assetGain
+                unrealizedGain: stockGain + assetGain,
+                currencyTotals: currencyTotals.map { id, totals in
+                    InvestmentCurrencyTotals(currencyId: id, marketValue: totals.value, costBasis: totals.cost, gain: totals.gain)
+                }.sorted { $0.currencyId.value < $1.currencyId.value }
             )
         }
         .sorted { $0.account.name < $1.account.name }

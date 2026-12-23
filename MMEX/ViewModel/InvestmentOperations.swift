@@ -258,9 +258,8 @@ struct InvestmentOperations {
         }
         
         // Delete share info
-        for link in links {
+        if !links.isEmpty {
             _ = try? db.run("DELETE FROM \(TransactionShareRepository.repositoryName) WHERE \(TransactionShareRepository.col_transId) = ?", [Int64(transId)])
-            break // Only once since share info is per transaction
         }
         
         // Delete links
