@@ -30,6 +30,28 @@ struct BudgetPeriodRange: Equatable {
     /// Last included calendar day, `yyyy-MM-dd` (inclusive, up to 23:59:59.999).
     let endDate: String
 
+    /// First day AFTER the window (`endDate` + 1 day), `yyyy-MM-dd`.
+    ///
+    /// PR6.2: enables half-open SQL date windows —
+    /// `TRANSDATE >= startDate AND TRANSDATE < endDateExcluding` — which is
+    /// exactly equivalent to the inclusive `contains(dateString:)` window for
+    /// zero-padded ISO-8601 date strings (lexicographic comparison is
+    /// chronological; a full-day timestamp like `2025-03-31T23:59:59` is
+    /// `< 2025-04-01`).
+    var endDateExcluding: String {
+        guard let year = Int(startDate.prefix(4)) else { return endDate }
+        if isMonthly {
+            guard let month = Int(startDate.dropFirst(5).prefix(2)) else {
+                return endDate
+            }
+            if month < 12 {
+                return String(format: "%04d-%02d-01", year, month + 1)
+            }
+            return String(format: "%04d-01-01", year + 1)
+        }
+        return String(format: "%04d-01-01", year + 1)
+    }
+
     // MARK: - Parsing
 
     private static let yearPattern = "^([0-9]{4})$"

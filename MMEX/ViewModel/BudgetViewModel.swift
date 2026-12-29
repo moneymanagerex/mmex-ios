@@ -217,18 +217,31 @@ final class BudgetViewModel: ObservableObject {
     }
 
     /// Pure configuration update (also used by tests).
+    ///
+    /// PR6.1 change-aware sync: repository reloads create new instances with
+    /// equal values, and both a view's `.task` and its `.onChange` handlers
+    /// can call `sync` for the same loaded state. Re-applying identical
+    /// configuration must not publish state, flip the slot to `.loading`, or
+    /// re-run a full calculation. When any effective input (periods, entries,
+    /// or the resulting selection) changes, behavior is exactly as before.
     func applyConfiguration(periods: [BudgetPeriodData], entries: [DataId: [BudgetData]]) {
-        self.periods = periods
-        self.entriesByPeriod = entries
         // Keep the current selection while it still exists; otherwise select
         // the most recent period (last in name order). No date parsing here:
         // period-name semantics belong to the calculator, not to this PR.
+        let newSelection: DataId?
         if let selectedPeriodId,
-           !periods.contains(where: { $0.id == selectedPeriodId }) {
-            self.selectedPeriodId = periods.last?.id
-        } else if selectedPeriodId == nil {
-            self.selectedPeriodId = periods.last?.id
+           periods.contains(where: { $0.id == selectedPeriodId }) {
+            newSelection = selectedPeriodId
+        } else {
+            newSelection = periods.last?.id
         }
+        let configurationUnchanged =
+            periods == self.periods && entries == self.entriesByPeriod
+        let selectionUnchanged = newSelection == self.selectedPeriodId
+        guard !(configurationUnchanged && selectionUnchanged) else { return }
+        self.periods = periods
+        self.entriesByPeriod = entries
+        self.selectedPeriodId = newSelection
         reloadCalculation()
     }
 
