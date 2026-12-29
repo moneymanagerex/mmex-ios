@@ -923,6 +923,84 @@ final class BudgetIntegrationTests: XCTestCase {
         XCTAssertNil(calculation.directActual[DataId(901)])
     }
 
+    /// PR6.2 equivalence matrix: the SQL half-open window plus the retained
+    /// Swift `range.contains` guard must reproduce the old Swift-only window
+    /// for timestamp formats, NULL/empty dates, and malformed values.
+    ///
+    /// - `2025-03-31 23:59:59` (last day, with time): included by both.
+    /// - `2025-03-01 00:00:01` (first day, with time): included by both.
+    /// - `2025-04-01 00:00:00` (midnight after period): excluded by both
+    ///   (a longer string sharing the prefix sorts AFTER `2025-04-01`).
+    /// - `2025-02-28 23:59:59` (day before period): excluded by both.
+    /// - NULL and empty TRANSDATE: excluded (SQL NULL comparison / empty
+    ///   string sorts before any window start; old path rejected short
+    ///   strings in `dayPrefix`).
+    /// - `2025-03-5` (non-zero-padded, 9 chars): the SQL predicate admits
+    ///   it, but the retained Swift guard rejects it — net behavior matches
+    ///   the old Swift-only exclusion.
+    func testSqlWindowMatchesOldContainmentForEdgeDateFormats() async throws {
+        let fixture = makeDatedFixture(
+            id: "pr62-formats",
+            periodName: "2025-03",
+            budgets: [BudgetFixtureBudget(
+                id: 1, budgetYearId: 1, categoryId: 900, period: "Monthly",
+                amount: -100, notes: nil, active: 1
+            )],
+            transactions: [
+                // Included (10 + 20 + 5 control = −35).
+                BudgetFixtureTransaction(
+                    id: 1, accountId: 1, toAccountId: nil, transcoding: "Withdrawal",
+                    amount: 10, status: "", date: "2025-03-31 23:59:59", categoryId: 900,
+                    deletedTime: nil, followupId: nil, toAmount: nil
+                ),
+                BudgetFixtureTransaction(
+                    id: 2, accountId: 1, toAccountId: nil, transcoding: "Withdrawal",
+                    amount: 20, status: "", date: "2025-03-01 00:00:01", categoryId: 900,
+                    deletedTime: nil, followupId: nil, toAmount: nil
+                ),
+                datedTrx(3, date: "2025-03-15", amount: 5, categoryId: 900),
+                // Excluded by both implementations.
+                BudgetFixtureTransaction(
+                    id: 4, accountId: 1, toAccountId: nil, transcoding: "Withdrawal",
+                    amount: 40, status: "", date: "2025-04-01 00:00:00", categoryId: 900,
+                    deletedTime: nil, followupId: nil, toAmount: nil
+                ),
+                BudgetFixtureTransaction(
+                    id: 5, accountId: 1, toAccountId: nil, transcoding: "Withdrawal",
+                    amount: 30, status: "", date: "2025-02-28 23:59:59", categoryId: 900,
+                    deletedTime: nil, followupId: nil, toAmount: nil
+                ),
+                // Malformed: admitted by SQL, rejected by the Swift guard.
+                BudgetFixtureTransaction(
+                    id: 6, accountId: 1, toAccountId: nil, transcoding: "Withdrawal",
+                    amount: 70, status: "", date: "2025-03-5", categoryId: 900,
+                    deletedTime: nil, followupId: nil, toAmount: nil
+                )
+            ]
+        )
+        let db = try makeDatabase(fixture)
+        // NULL and empty TRANSDATE cannot flow through the fixture model
+        // (non-optional date); seed them directly.
+        for (transId, date) in [(100, nil), (101, "")] {
+            try db.run(
+                "INSERT INTO CHECKINGACCOUNT_V1 " +
+                "(TRANSID, ACCOUNTID, PAYEEID, TRANSCODE, TRANSAMOUNT, CATEGID, TRANSDATE) " +
+                "VALUES (?, 1, 1, 'Withdrawal', 90, 900, ?)",
+                Int64(transId), date
+            )
+        }
+        guard let calculation = try await BudgetCalculator(db: db).calculation(
+            for: DataId(1), periodName: "2025-03"
+        ) else {
+            return XCTFail("expected a calculation for 2025-03")
+        }
+        XCTAssertEqual(
+            calculation.directActual[DataId(900)] ?? 0,
+            -35,
+            accuracy: tolerance
+        )
+    }
+
     /// PR6.2: the split loader returns rows for the given transaction ids in
     /// bounded chunks (above the chunk size) and handles empty/unknown ids.
     func testSplitRepositoryLoadChunksLargeIdLists() throws {
@@ -944,6 +1022,11 @@ final class BudgetIntegrationTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(repo.load(transIds: [])).count, 0)
         // Unknown ids: empty result, no rows from other transactions.
         XCTAssertEqual(try XCTUnwrap(repo.load(transIds: [999_999])).count, 0)
+        // Duplicate ids behave like the deduplicated list (IN semantics).
+        let withDuplicates = try XCTUnwrap(repo.load(transIds: [7, 7, 7]))
+        let single = try XCTUnwrap(repo.load(transIds: [7]))
+        XCTAssertEqual(withDuplicates.count, single.count)
+        XCTAssertEqual(withDuplicates.map { $0.id.value }, single.map { $0.id.value })
     }
 
     /// PR6.2 query-level verification: the transaction-window predicate is
