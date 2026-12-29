@@ -37,12 +37,12 @@ struct InsightsView: View {
                 Section(header: HStack {
                     Button(action: { budgetIsExpanded.toggle() }) {
                         pref.theme.group.view(
-                            nameView: { Text("Budget vs Actual") },
+                            nameView: { Text("Budget") },
                             isExpanded: budgetIsExpanded
                         )
                     }
                 }) { if budgetIsExpanded {
-                    BudgetProgressSection(formatter: displayFormatter)
+                    BudgetProgressSection()
                 } }
 
                 Section(header: HStack {
@@ -102,7 +102,6 @@ struct InsightsView: View {
                 baseCurrencyId: vm.infotableList.baseCurrencyId.readyValue,
                 currencyInfo: vm.currencyList.info.readyValue
             )
-            viewModel.loadBudget(from: vm)
             viewModel.loadForecast(from: vm, days: 30, accountId: context.selectedAccountId)
         }
         .onChange(of: context.effectiveStartDate) { _, _ in syncDatesFromContext() }

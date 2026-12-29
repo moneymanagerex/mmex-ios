@@ -352,16 +352,6 @@
         }
       }
     },
-    "%@ / %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ / %2$@"
-          }
-        }
-      }
-    },
     "%@ #%lld" : {
       "localizations" : {
         "cs" : {
@@ -439,9 +429,6 @@
     "%@ • %@" : {
 
     },
-    "%@ left" : {
-
-    },
     "%@ sh" : {
 
     },
@@ -451,6 +438,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ sh @ %2$@"
+          }
+        }
+      }
+    },
+    "%@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@"
           }
         }
       }
@@ -616,10 +613,10 @@
         }
       }
     },
-    "%lld over" : {
+    "%lld txns" : {
 
     },
-    "%lld txns" : {
+    "+%lld" : {
 
     },
     "∞" : {
@@ -1545,6 +1542,12 @@
 
     },
     "Activity Type" : {
+
+    },
+    "Actual" : {
+
+    },
+    "Add" : {
 
     },
     "Add at least two splits to continue." : {
@@ -2765,7 +2768,26 @@
     "BETA" : {
 
     },
+    "Budget" : {
+
+    },
+    "Budget entries" : {
+
+    },
+    "Budget entries are managed in the Budget page." : {
+
+    },
+    "Budget in %@" : {
+
+    },
+    "Budget period" : {
+
+    },
+    "Budget periods" : {
+
+    },
     "Budget vs Actual" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2869,6 +2891,12 @@
           }
         }
       }
+    },
+    "Calculating budget progress..." : {
+
+    },
+    "Calculating..." : {
+
     },
     "Calculation" : {
 
@@ -7000,9 +7028,6 @@
         }
       }
     },
-    "Earned" : {
-
-    },
     "Edit" : {
       "localizations" : {
         "cs" : {
@@ -7562,7 +7587,6 @@
 
     },
     "Expense" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -9182,7 +9206,6 @@
       }
     },
     "Income" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -10589,6 +10612,9 @@
         }
       }
     },
+    "Loading transactions..." : {
+
+    },
     "Loan" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11117,6 +11143,7 @@
 
     },
     "Negative for outflow" : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -11633,7 +11660,20 @@
     "No assets in this account" : {
 
     },
+    "No budget entries for this period." : {
+
+    },
+    "No budget entry for %@." : {
+
+    },
+    "No budget periods yet" : {
+
+    },
+    "No budget set up yet." : {
+
+    },
     "No budgets defined for the current period." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -11666,6 +11706,9 @@
           }
         }
       }
+    },
+    "No calculated progress data for %@." : {
+
     },
     "No data available" : {
       "localizations" : {
@@ -11872,10 +11915,16 @@
         }
       }
     },
+    "No progress data for this category." : {
+
+    },
     "No securities in this account" : {
 
     },
     "No splits" : {
+
+    },
+    "No transactions for this category." : {
 
     },
     "No transactions in this period" : {
@@ -12324,9 +12373,6 @@
         }
       }
     },
-    "On track" : {
-
-    },
     "One-time" : {
       "localizations" : {
         "tr" : {
@@ -12346,6 +12392,9 @@
           }
         }
       }
+    },
+    "Open Budget" : {
+
     },
     "Open Database" : {
       "extractionState" : "stale",
@@ -12538,7 +12587,7 @@
         }
       }
     },
-    "Over by %@" : {
+    "Over budget" : {
 
     },
     "Overdue" : {
@@ -12901,6 +12950,15 @@
         }
       }
     },
+    "Period" : {
+
+    },
+    "Planned" : {
+
+    },
+    "Planned / Actual / Remaining" : {
+
+    },
     "Please keep the app open until synchronization finishes." : {
       "localizations" : {
         "zh-Hans" : {
@@ -12984,6 +13042,9 @@
 
     },
     "Portfolio Performance" : {
+
+    },
+    "Positive amount" : {
 
     },
     "Preparing local database" : {
@@ -13093,6 +13154,12 @@
           }
         }
       }
+    },
+    "Progress" : {
+
+    },
+    "Progress unavailable" : {
+
     },
     "Projected balance" : {
       "localizations" : {
@@ -13325,6 +13392,9 @@
         }
       }
     },
+    "Recent transactions" : {
+
+    },
     "Reconciled Balance" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -13458,6 +13528,9 @@
           }
         }
       }
+    },
+    "Remaining" : {
+
     },
     "Remove" : {
       "localizations" : {
@@ -14921,6 +14994,9 @@
         }
       }
     },
+    "Set up budget" : {
+
+    },
     "Set up your first account. You can change these details and add more accounts later." : {
       "localizations" : {
         "zh-Hans" : {
@@ -15413,9 +15489,6 @@
           }
         }
       }
-    },
-    "Spent" : {
-
     },
     "split amount" : {
       "extractionState" : "stale",
@@ -16030,6 +16103,9 @@
 
     },
     "Stored Value" : {
+
+    },
+    "Subcategories" : {
 
     },
     "Suggested category: %@" : {

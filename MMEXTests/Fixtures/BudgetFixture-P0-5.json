@@ -1,0 +1,80 @@
+{
+  "id": "P0-5",
+  "priority": "P0",
+  "scenario": "Void and deleted transactions are excluded from actuals",
+  "verification": "source-verified",
+  "sources": [
+    "src/model/CategoryModel.cpp:280-368 CategoryModel::getCategoryStats",
+    "src/data/TrxData.cpp:100-123 TrxData::account_flow",
+    "src/model/TrxModel.cpp:63-87 WHERE_IS_VOID / WHERE_IS_DELETED / WHERE_IS_VALID"
+  ],
+  "notes": "WHERE_IS_VALID = STATUS != 'V' AND DELETEDTIME = ''. Each row fails one condition.",
+  "period": {
+    "id": 1,
+    "name": "2025"
+  },
+  "infotable": [
+    {
+      "name": "BASECURRENCYID",
+      "value": "1"
+    }
+  ],
+  "currencies": [
+    {
+      "id": 1,
+      "name": "USD",
+      "symbol": "US$",
+      "baseConvRate": 1.0
+    }
+  ],
+  "accounts": [
+    {
+      "id": 1,
+      "name": "Cash",
+      "currencyId": 1
+    }
+  ],
+  "categories": [
+    {
+      "id": 900,
+      "name": "Groceries",
+      "parentId": -1
+    }
+  ],
+  "budgets": [],
+  "transactions": [
+    {
+      "id": 1,
+      "accountId": 1,
+      "toAccountId": null,
+      "transcoding": "Withdrawal",
+      "amount": 100.0,
+      "status": "V",
+      "date": "2025-03-10",
+      "categoryId": 900,
+      "deletedTime": null,
+      "followupId": null,
+      "toAmount": null
+    },
+    {
+      "id": 2,
+      "accountId": 1,
+      "toAccountId": null,
+      "transcoding": "Withdrawal",
+      "amount": 50.0,
+      "status": "",
+      "date": "2025-03-12",
+      "categoryId": 900,
+      "deletedTime": "2025-03-12 10:00:00",
+      "followupId": null,
+      "toAmount": null
+    }
+  ],
+  "splits": [],
+  "currencyHistory": [],
+  "expected": {
+    "actual": {
+      "900": 0.0
+    }
+  }
+}

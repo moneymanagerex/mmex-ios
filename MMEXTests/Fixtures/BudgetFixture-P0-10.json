@@ -1,0 +1,77 @@
+{
+  "id": "P0-10",
+  "priority": "P0",
+  "scenario": "Foreign-currency withdrawal converted via BASECONVRATE when currency has no history rows",
+  "verification": "source-verified",
+  "sources": [
+    "src/model/CurrencyHistoryModel.cpp:103-126 get_id_date_rate",
+    "src/model/PrefModel.cpp:268-270 USECURRENCYHISTORY stored in INFOTABLE_V1, default true"
+  ],
+  "notes": "USECURRENCYHISTORY defaults to true, but with zero CURRENCYHISTORY_V1 rows for the currency get_id_date_rate falls back to BASECONVRATE (1.1). This fixture does NOT claim BASECONVRATE-only conversion is Desktop's general default behavior; it tests the no-history fallback.",
+  "period": {
+    "id": 1,
+    "name": "2025"
+  },
+  "infotable": [
+    {
+      "name": "BASECURRENCYID",
+      "value": "1"
+    }
+  ],
+  "currencies": [
+    {
+      "id": 1,
+      "name": "USD",
+      "symbol": "US$",
+      "baseConvRate": 1.0
+    },
+    {
+      "id": 2,
+      "name": "EUR",
+      "symbol": "EUR",
+      "baseConvRate": 1.1
+    }
+  ],
+  "accounts": [
+    {
+      "id": 1,
+      "name": "Cash",
+      "currencyId": 1
+    },
+    {
+      "id": 2,
+      "name": "Euro Account",
+      "currencyId": 2
+    }
+  ],
+  "categories": [
+    {
+      "id": 900,
+      "name": "Groceries",
+      "parentId": -1
+    }
+  ],
+  "budgets": [],
+  "transactions": [
+    {
+      "id": 1,
+      "accountId": 2,
+      "toAccountId": null,
+      "transcoding": "Withdrawal",
+      "amount": 100.0,
+      "status": "",
+      "date": "2025-03-15",
+      "categoryId": 900,
+      "deletedTime": null,
+      "followupId": null,
+      "toAmount": null
+    }
+  ],
+  "splits": [],
+  "currencyHistory": [],
+  "expected": {
+    "actual": {
+      "900": -110.0
+    }
+  }
+}

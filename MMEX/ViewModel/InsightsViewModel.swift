@@ -29,8 +29,6 @@ final class InsightsViewModel: ObservableObject {
     @Published var flow = InsightsFlow()
 
     // P0 入口
-    @Published var budgetSummary: BudgetProgressSummary? = nil
-    @Published var budgetIsLoading: Bool = false
     @Published var forecastSummary: CashFlowForecastSummary? = nil
     @Published var forecastIsLoading: Bool = false
 

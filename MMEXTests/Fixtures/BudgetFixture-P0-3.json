@@ -1,0 +1,68 @@
+{
+  "id": "P0-3",
+  "priority": "P0",
+  "scenario": "Zero amount with PERIOD None plans to zero",
+  "verification": "source-verified",
+  "sources": [
+    "src/panel/BudgetPanel.cpp:520-534 BudgetPanel::getEstimate",
+    "src/data/_DataEnum.h:253-258 BudgetFreq::times_per_year / times_per_month (=times_per_year/12.0)"
+  ],
+  "notes": "BudgetFreq None has times_per_year 0; planned = amount * 0 = 0 regardless of view.",
+  "period": {
+    "id": 1,
+    "name": "2025"
+  },
+  "infotable": [
+    {
+      "name": "BASECURRENCYID",
+      "value": "1"
+    }
+  ],
+  "currencies": [
+    {
+      "id": 1,
+      "name": "USD",
+      "symbol": "US$",
+      "baseConvRate": 1.0
+    }
+  ],
+  "accounts": [
+    {
+      "id": 1,
+      "name": "Cash",
+      "currencyId": 1
+    }
+  ],
+  "categories": [
+    {
+      "id": 900,
+      "name": "Groceries",
+      "parentId": -1
+    }
+  ],
+  "budgets": [
+    {
+      "id": 1,
+      "budgetYearId": 1,
+      "categoryId": 900,
+      "period": "None",
+      "amount": 0.0,
+      "notes": null,
+      "active": 1
+    }
+  ],
+  "transactions": [],
+  "splits": [],
+  "currencyHistory": [],
+  "expected": {
+    "plannedYear": {
+      "900": 0.0
+    },
+    "plannedMonth": {
+      "900": 0.0
+    },
+    "actual": {
+      "900": 0.0
+    }
+  }
+}
