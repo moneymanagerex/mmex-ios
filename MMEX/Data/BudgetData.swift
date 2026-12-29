@@ -60,6 +60,24 @@ struct BudgetData: DataProtocol {
 }
 
 extension BudgetData {
+    /// MMEX native sign semantics (Desktop BudgetEntryDialog): expense budget
+    /// AMOUNT is stored negative; income budget AMOUNT is stored positive.
+    var isExpenseFlow: Bool { flow < 0 }
+
+    /// Form presentation helper: the user always enters a positive magnitude.
+    /// Applies native sign semantics on save (expense => negative, income => positive).
+    /// A zero magnitude stays zero, so the zero-amount / PERIOD None behavior is unchanged.
+    mutating func setFlowMagnitude(_ magnitude: Double, isExpense: Bool) {
+        flow = isExpense ? -abs(magnitude) : abs(magnitude)
+    }
+
+    /// Keeps the entry's existing sign, replacing only the magnitude.
+    mutating func setFlowMagnitude(_ magnitude: Double) {
+        setFlowMagnitude(magnitude, isExpense: isExpenseFlow)
+    }
+}
+
+extension BudgetData {
     static let dataName = ("Budget", "Budgets")
 
     func shortDesc() -> String {

@@ -1,0 +1,112 @@
+{
+  "id": "P0-11",
+  "priority": "P0",
+  "scenario": "Monthly period 2025-03 includes only March transactions",
+  "verification": "source-verified",
+  "sources": [
+    "src/report/budget.cpp:60-75 SetBudgetMonth (start = month first day, end = +1 month - 1 day)",
+    "src/panel/BudgetPanel.cpp:363-368 end extended to 23:59:59.999",
+    "src/model/CategoryModel.cpp:280-368 CategoryModel::getCategoryStats",
+    "src/data/TrxData.cpp:100-123 TrxData::account_flow",
+    "src/model/TrxModel.cpp:63-87 WHERE_IS_VOID / WHERE_IS_DELETED / WHERE_IS_VALID"
+  ],
+  "notes": "First/last day of March included; 2025-02-28 and 2025-04-01 excluded. Actual = -20 + -30 = -50.",
+  "period": {
+    "id": 1,
+    "name": "2025-03"
+  },
+  "infotable": [
+    {
+      "name": "BASECURRENCYID",
+      "value": "1"
+    }
+  ],
+  "currencies": [
+    {
+      "id": 1,
+      "name": "USD",
+      "symbol": "US$",
+      "baseConvRate": 1.0
+    }
+  ],
+  "accounts": [
+    {
+      "id": 1,
+      "name": "Cash",
+      "currencyId": 1
+    }
+  ],
+  "categories": [
+    {
+      "id": 900,
+      "name": "Groceries",
+      "parentId": -1
+    }
+  ],
+  "budgets": [],
+  "transactions": [
+    {
+      "id": 1,
+      "accountId": 1,
+      "toAccountId": null,
+      "transcoding": "Withdrawal",
+      "amount": 10.0,
+      "status": "",
+      "date": "2025-02-28",
+      "categoryId": 900,
+      "deletedTime": null,
+      "followupId": null,
+      "toAmount": null
+    },
+    {
+      "id": 2,
+      "accountId": 1,
+      "toAccountId": null,
+      "transcoding": "Withdrawal",
+      "amount": 20.0,
+      "status": "",
+      "date": "2025-03-01",
+      "categoryId": 900,
+      "deletedTime": null,
+      "followupId": null,
+      "toAmount": null
+    },
+    {
+      "id": 3,
+      "accountId": 1,
+      "toAccountId": null,
+      "transcoding": "Withdrawal",
+      "amount": 30.0,
+      "status": "",
+      "date": "2025-03-31",
+      "categoryId": 900,
+      "deletedTime": null,
+      "followupId": null,
+      "toAmount": null
+    },
+    {
+      "id": 4,
+      "accountId": 1,
+      "toAccountId": null,
+      "transcoding": "Withdrawal",
+      "amount": 40.0,
+      "status": "",
+      "date": "2025-04-01",
+      "categoryId": 900,
+      "deletedTime": null,
+      "followupId": null,
+      "toAmount": null
+    }
+  ],
+  "splits": [],
+  "currencyHistory": [],
+  "expected": {
+    "actual": {
+      "900": -50.0
+    },
+    "includedTransactionDates": [
+      "2025-03-01",
+      "2025-03-31"
+    ]
+  }
+}

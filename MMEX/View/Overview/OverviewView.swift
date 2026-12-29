@@ -33,6 +33,8 @@ struct OverviewView: View {
                     transactions: viewModel.incomeExpenseTransactions
                 )
                 
+                BudgetOverviewCard()
+                
                 Divider()
                 
                 VStack(alignment: .leading, spacing: 8) {
@@ -78,6 +80,7 @@ struct OverviewView: View {
             await vm.loadAccountList(pref)
             await vm.loadPayeeList(pref)
             await vm.loadScheduledList(pref)
+            await vm.loadBudgetPeriodList(pref)
             guard !Task.isCancelled else { return }
             viewModel.refresh(db: vm.db, accounts: vm.accountList.data.readyValue ?? [:], context: context)
         }

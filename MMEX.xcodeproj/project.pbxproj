@@ -262,6 +262,27 @@
 		F1B000012000000000000001 /* PocketBaseSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B000022000000000000001 /* PocketBaseSyncTests.swift */; };
 		F1B000032000000000000001 /* tables.sql in Resources */ = {isa = PBXBuildFile; fileRef = 920823F32CA3D16400388AB2 /* tables.sql */; };
 		F1B000042000000000000001 /* SQLite in Frameworks */ = {isa = PBXBuildFile; productRef = F1B000112000000000000001 /* SQLite */; };
+		9916AC9507923DB648C20C55 /* BudgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D41D968A781F3CC65706F724 /* BudgetView.swift */; };
+		6B5D63C253E07CBD48C40BEB /* BudgetCategoryDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52B056A6204AF8CE8B86E8B5 /* BudgetCategoryDetailView.swift */; };
+		7A969011DA5A597596DC8BB4 /* BudgetCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15A4E71D07C0F64A57B312E5 /* BudgetCalculator.swift */; };
+		C0045B5F475D9F596C46F08C /* BudgetPeriodRange.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F9C16E4602B6367E5759D90 /* BudgetPeriodRange.swift */; };
+		5C5BEEAB06E7CA5574A9A072 /* BudgetCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D84109B7FD6F81E13E9E6F /* BudgetCalculatorTests.swift */; };
+		FE2E1E927CEA371607173DDF /* BudgetViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FC0D0EB941C37FC65488895 /* BudgetViewModel.swift */; };
+		9FF871211409AD88BD552638 /* BudgetUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19CD25D7D0B6BAA451DB6D0 /* BudgetUITests.swift */; };
+		C6434211E47053FA5201E09E /* BudgetFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF28F0532ED96A290D903BD3 /* BudgetFixture.swift */; };
+		FBDA177D0F108420B20D9C45 /* BudgetGoldenFixtureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D06B4D374A1E74B20AEE4AF /* BudgetGoldenFixtureTests.swift */; };
+		011E3BF19CFD17DB6AC9EBCE /* BudgetFixture-P0-1.json in Resources */ = {isa = PBXBuildFile; fileRef = BD20F24BA2E38937D3BB85EA /* BudgetFixture-P0-1.json */; };
+		9904901895F841AA39C16A2C /* BudgetFixture-P0-2.json in Resources */ = {isa = PBXBuildFile; fileRef = B1580A88AA5DFD92F3C355B0 /* BudgetFixture-P0-2.json */; };
+		0147C8D9847358EEE66A4C22 /* BudgetFixture-P0-3.json in Resources */ = {isa = PBXBuildFile; fileRef = C9E0AFAA619560E2D6511D6F /* BudgetFixture-P0-3.json */; };
+		27453ED78B8D4DCEBA4B4D76 /* BudgetFixture-P0-4.json in Resources */ = {isa = PBXBuildFile; fileRef = 303FCF0E946D7EBB7E64F401 /* BudgetFixture-P0-4.json */; };
+		FC35C160A7F8B2AB96CE326A /* BudgetFixture-P0-5.json in Resources */ = {isa = PBXBuildFile; fileRef = 2E1B4D8650D42451BD98ADAF /* BudgetFixture-P0-5.json */; };
+		AD11F43BBB4661890E89621C /* BudgetFixture-P0-6.json in Resources */ = {isa = PBXBuildFile; fileRef = 1DC913F35988523A3E0E5A48 /* BudgetFixture-P0-6.json */; };
+		3A34D351F12011BD28E58D78 /* BudgetFixture-P0-7.json in Resources */ = {isa = PBXBuildFile; fileRef = 733885C6128443C8DF9A597D /* BudgetFixture-P0-7.json */; };
+		4BF2A764CA6CACB9B4830188 /* BudgetFixture-P0-8.json in Resources */ = {isa = PBXBuildFile; fileRef = 8B8680F4509EAF6EF13543D0 /* BudgetFixture-P0-8.json */; };
+		B427A3924B6211E6FE54C88B /* BudgetFixture-P0-9.json in Resources */ = {isa = PBXBuildFile; fileRef = 3660E385DD04BFA9C72D61CC /* BudgetFixture-P0-9.json */; };
+		0E69DAD1ACE48D22D1E89454 /* BudgetFixture-P0-10.json in Resources */ = {isa = PBXBuildFile; fileRef = 081555D305E20A8DD30909D6 /* BudgetFixture-P0-10.json */; };
+		4BA2982C2A93CAB551A27D9D /* BudgetFixture-P0-11.json in Resources */ = {isa = PBXBuildFile; fileRef = 2DAAE87B520DB7D76A3B5D5C /* BudgetFixture-P0-11.json */; };
+		350B7F51FABF8AAD4C8701B2 /* BudgetFixture-P0-12.json in Resources */ = {isa = PBXBuildFile; fileRef = ABA083D1299D86553A82A5B0 /* BudgetFixture-P0-12.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -532,6 +553,27 @@
 		F1B000022000000000000001 /* PocketBaseSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBaseSyncTests.swift; sourceTree = "<group>"; };
 		F1B000062000000000000001 /* MMEXTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MMEXTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FA03E1925E760935A60B77D2 /* InvestmentOperations.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InvestmentOperations.swift; sourceTree = "<group>"; };
+		D41D968A781F3CC65706F724 /* BudgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetView.swift; sourceTree = "<group>"; };
+		52B056A6204AF8CE8B86E8B5 /* BudgetCategoryDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetCategoryDetailView.swift; sourceTree = "<group>"; };
+		15A4E71D07C0F64A57B312E5 /* BudgetCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetCalculator.swift; sourceTree = "<group>"; };
+		7F9C16E4602B6367E5759D90 /* BudgetPeriodRange.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetPeriodRange.swift; sourceTree = "<group>"; };
+		E9D84109B7FD6F81E13E9E6F /* BudgetCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetCalculatorTests.swift; sourceTree = "<group>"; };
+		6FC0D0EB941C37FC65488895 /* BudgetViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetViewModel.swift; sourceTree = "<group>"; };
+		B19CD25D7D0B6BAA451DB6D0 /* BudgetUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetUITests.swift; sourceTree = "<group>"; };
+		BF28F0532ED96A290D903BD3 /* BudgetFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetFixture.swift; sourceTree = "<group>"; };
+		3D06B4D374A1E74B20AEE4AF /* BudgetGoldenFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetGoldenFixtureTests.swift; sourceTree = "<group>"; };
+		BD20F24BA2E38937D3BB85EA /* BudgetFixture-P0-1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BudgetFixture-P0-1.json; sourceTree = "<group>"; };
+		B1580A88AA5DFD92F3C355B0 /* BudgetFixture-P0-2.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BudgetFixture-P0-2.json; sourceTree = "<group>"; };
+		C9E0AFAA619560E2D6511D6F /* BudgetFixture-P0-3.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BudgetFixture-P0-3.json; sourceTree = "<group>"; };
+		303FCF0E946D7EBB7E64F401 /* BudgetFixture-P0-4.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BudgetFixture-P0-4.json; sourceTree = "<group>"; };
+		2E1B4D8650D42451BD98ADAF /* BudgetFixture-P0-5.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BudgetFixture-P0-5.json; sourceTree = "<group>"; };
+		1DC913F35988523A3E0E5A48 /* BudgetFixture-P0-6.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BudgetFixture-P0-6.json; sourceTree = "<group>"; };
+		733885C6128443C8DF9A597D /* BudgetFixture-P0-7.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BudgetFixture-P0-7.json; sourceTree = "<group>"; };
+		8B8680F4509EAF6EF13543D0 /* BudgetFixture-P0-8.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BudgetFixture-P0-8.json; sourceTree = "<group>"; };
+		3660E385DD04BFA9C72D61CC /* BudgetFixture-P0-9.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BudgetFixture-P0-9.json; sourceTree = "<group>"; };
+		081555D305E20A8DD30909D6 /* BudgetFixture-P0-10.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BudgetFixture-P0-10.json; sourceTree = "<group>"; };
+		2DAAE87B520DB7D76A3B5D5C /* BudgetFixture-P0-11.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BudgetFixture-P0-11.json; sourceTree = "<group>"; };
+		ABA083D1299D86553A82A5B0 /* BudgetFixture-P0-12.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BudgetFixture-P0-12.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -609,6 +651,15 @@
 			);
 			name = Investment;
 			path = Investment;
+			sourceTree = "<group>";
+		};
+		0A390517BE5B070D26F7309C /* Calculation */ = {
+			isa = PBXGroup;
+			children = (
+				15A4E71D07C0F64A57B312E5 /* BudgetCalculator.swift */,
+				7F9C16E4602B6367E5759D90 /* BudgetPeriodRange.swift */,
+			);
+			path = Calculation;
 			sourceTree = "<group>";
 		};
 		920823F22CA3D11F00388AB2 /* Resources */ = {
@@ -962,6 +1013,7 @@
 				A350BDC02CA26415006669D5 /* TransactionViewModel.swift */,
 				A3462F632C9426F500F79145 /* InsightsViewModel.swift */,
 				A36BECEC3088FBF600BE6CEB /* InsightsViewModel+Extended.swift */,
+				6FC0D0EB941C37FC65488895 /* BudgetViewModel.swift */,
 				A7E6C2000000000000000002 /* OverviewViewModel.swift */,
 				A7E6C2000000000000000004 /* SettingsViewModel.swift */,
 				A3B7D5ED2FEAC5A400F87DE0 /* JournalViewModel.swift */,
@@ -1116,6 +1168,7 @@
 				92F686362CF5BECC00171A6A /* Primitive */,
 				A3C142422C89B83A00D3CEC0 /* Data */,
 				A39B1B3F2C9A6741003E5562 /* Repository */,
+				0A390517BE5B070D26F7309C /* Calculation */,
 				A350BDBF2CA26195006669D5 /* ViewModel */,
 				A3C142452C89CB1600D3CEC0 /* View */,
 				92F686282CF27AAD00171A6A /* Preference */,
@@ -1174,9 +1227,19 @@
 			path = Data;
 			sourceTree = "<group>";
 		};
+		647D54C45600EE872646A4B3 /* Budget */ = {
+			isa = PBXGroup;
+			children = (
+				D41D968A781F3CC65706F724 /* BudgetView.swift */,
+				52B056A6204AF8CE8B86E8B5 /* BudgetCategoryDetailView.swift */,
+			);
+			path = Budget;
+			sourceTree = "<group>";
+		};
 		A3C142452C89CB1600D3CEC0 /* View */ = {
 			isa = PBXGroup;
 			children = (
+				647D54C45600EE872646A4B3 /* Budget */,
 				A39C4EE52FE8C72900CF8957 /* Overview */,
 				924352F72CB2EA5C0052E4BC /* Journal */,
 				A3B51C072CA8E03100BB0681 /* Insights */,
@@ -1193,8 +1256,32 @@
 			isa = PBXGroup;
 			children = (
 				F1B000022000000000000001 /* PocketBaseSyncTests.swift */,
+				B19CD25D7D0B6BAA451DB6D0 /* BudgetUITests.swift */,
+				E9D84109B7FD6F81E13E9E6F /* BudgetCalculatorTests.swift */,
+				3D06B4D374A1E74B20AEE4AF /* BudgetGoldenFixtureTests.swift */,
+				B6B1457F81072BDF955F22F2 /* Fixtures */,
 			);
 			path = MMEXTests;
+			sourceTree = "<group>";
+		};
+		B6B1457F81072BDF955F22F2 /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				BF28F0532ED96A290D903BD3 /* BudgetFixture.swift */,
+				BD20F24BA2E38937D3BB85EA /* BudgetFixture-P0-1.json */,
+				B1580A88AA5DFD92F3C355B0 /* BudgetFixture-P0-2.json */,
+				C9E0AFAA619560E2D6511D6F /* BudgetFixture-P0-3.json */,
+				303FCF0E946D7EBB7E64F401 /* BudgetFixture-P0-4.json */,
+				2E1B4D8650D42451BD98ADAF /* BudgetFixture-P0-5.json */,
+				1DC913F35988523A3E0E5A48 /* BudgetFixture-P0-6.json */,
+				733885C6128443C8DF9A597D /* BudgetFixture-P0-7.json */,
+				8B8680F4509EAF6EF13543D0 /* BudgetFixture-P0-8.json */,
+				3660E385DD04BFA9C72D61CC /* BudgetFixture-P0-9.json */,
+				081555D305E20A8DD30909D6 /* BudgetFixture-P0-10.json */,
+				2DAAE87B520DB7D76A3B5D5C /* BudgetFixture-P0-11.json */,
+				ABA083D1299D86553A82A5B0 /* BudgetFixture-P0-12.json */,
+			);
+			path = Fixtures;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1325,6 +1412,18 @@
 			buildActionMask = 2147483647;
 			files = (
 				F1B000032000000000000001 /* tables.sql in Resources */,
+				011E3BF19CFD17DB6AC9EBCE /* BudgetFixture-P0-1.json in Resources */,
+				9904901895F841AA39C16A2C /* BudgetFixture-P0-2.json in Resources */,
+				0147C8D9847358EEE66A4C22 /* BudgetFixture-P0-3.json in Resources */,
+				27453ED78B8D4DCEBA4B4D76 /* BudgetFixture-P0-4.json in Resources */,
+				FC35C160A7F8B2AB96CE326A /* BudgetFixture-P0-5.json in Resources */,
+				AD11F43BBB4661890E89621C /* BudgetFixture-P0-6.json in Resources */,
+				3A34D351F12011BD28E58D78 /* BudgetFixture-P0-7.json in Resources */,
+				4BF2A764CA6CACB9B4830188 /* BudgetFixture-P0-8.json in Resources */,
+				B427A3924B6211E6FE54C88B /* BudgetFixture-P0-9.json in Resources */,
+				0E69DAD1ACE48D22D1E89454 /* BudgetFixture-P0-10.json in Resources */,
+				4BA2982C2A93CAB551A27D9D /* BudgetFixture-P0-11.json in Resources */,
+				350B7F51FABF8AAD4C8701B2 /* BudgetFixture-P0-12.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1335,6 +1434,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9916AC9507923DB648C20C55 /* BudgetView.swift in Sources */,
+				6B5D63C253E07CBD48C40BEB /* BudgetCategoryDetailView.swift in Sources */,
+				7A969011DA5A597596DC8BB4 /* BudgetCalculator.swift in Sources */,
+				C0045B5F475D9F596C46F08C /* BudgetPeriodRange.swift in Sources */,
+				FE2E1E927CEA371607173DDF /* BudgetViewModel.swift in Sources */,
 				927B12332CDE852900AEA52F /* JournalList.swift in Sources */,
 				925EAC0B2CDA8903003CEAB3 /* TagList.swift in Sources */,
 				A3C1424C2C8AB52600D3CEC0 /* CurrencyData.swift in Sources */,
@@ -1584,6 +1688,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				F1B000012000000000000001 /* PocketBaseSyncTests.swift in Sources */,
+				9FF871211409AD88BD552638 /* BudgetUITests.swift in Sources */,
+				C6434211E47053FA5201E09E /* BudgetFixture.swift in Sources */,
+				5C5BEEAB06E7CA5574A9A072 /* BudgetCalculatorTests.swift in Sources */,
+				FBDA177D0F108420B20D9C45 /* BudgetGoldenFixtureTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -1,0 +1,96 @@
+{
+  "id": "P0-8",
+  "priority": "P0",
+  "scenario": "Expense split across two categories; parent transaction CATEGID ignored",
+  "verification": "source-verified",
+  "sources": [
+    "src/model/CategoryModel.cpp:358-365 split attribution (parent CATEGID ignored)",
+    "src/model/CategoryModel.cpp:280-368 CategoryModel::getCategoryStats",
+    "src/data/TrxData.cpp:100-123 TrxData::account_flow",
+    "src/model/TrxModel.cpp:63-87 WHERE_IS_VOID / WHERE_IS_DELETED / WHERE_IS_VALID"
+  ],
+  "notes": "Split branch attributes each split row to its own CATEGID and ignores the parent CATEGID; withdrawal splits are negative. Conservation: -60 + -40 = -100.",
+  "period": {
+    "id": 1,
+    "name": "2025"
+  },
+  "infotable": [
+    {
+      "name": "BASECURRENCYID",
+      "value": "1"
+    }
+  ],
+  "currencies": [
+    {
+      "id": 1,
+      "name": "USD",
+      "symbol": "US$",
+      "baseConvRate": 1.0
+    }
+  ],
+  "accounts": [
+    {
+      "id": 1,
+      "name": "Cash",
+      "currencyId": 1
+    }
+  ],
+  "categories": [
+    {
+      "id": 900,
+      "name": "Food",
+      "parentId": -1
+    },
+    {
+      "id": 901,
+      "name": "Groceries",
+      "parentId": 900
+    },
+    {
+      "id": 902,
+      "name": "Dining out",
+      "parentId": 900
+    }
+  ],
+  "budgets": [],
+  "transactions": [
+    {
+      "id": 1,
+      "accountId": 1,
+      "toAccountId": null,
+      "transcoding": "Withdrawal",
+      "amount": 100.0,
+      "status": "",
+      "date": "2025-03-10",
+      "categoryId": 902,
+      "deletedTime": null,
+      "followupId": null,
+      "toAmount": null
+    }
+  ],
+  "splits": [
+    {
+      "id": 1,
+      "transId": 1,
+      "categoryId": 900,
+      "amount": 60.0,
+      "notes": null
+    },
+    {
+      "id": 2,
+      "transId": 1,
+      "categoryId": 901,
+      "amount": 40.0,
+      "notes": null
+    }
+  ],
+  "currencyHistory": [],
+  "expected": {
+    "actual": {
+      "900": -60.0,
+      "901": -40.0,
+      "902": 0.0
+    },
+    "splitConservationTotal": -100.0
+  }
+}

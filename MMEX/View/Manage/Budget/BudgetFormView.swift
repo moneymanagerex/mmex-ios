@@ -16,6 +16,18 @@ struct BudgetFormView: View {
 
     @FocusState var focusState: Int?
 
+    /// User-facing flow type. MMEX stores expense amounts negative and income
+    /// amounts positive; the form converts between the two (native convention
+    /// in the database is unchanged).
+    @State private var isExpense = true
+
+    private var amountBinding: Binding<Double> {
+        Binding(
+            get: { abs(data.flow) },
+            set: { data.setFlowMagnitude($0, isExpense: isExpense) }
+        )
+    }
+
     var baseCurrencyId: DataId? { vm.infotableList.baseCurrencyId.readyValue }
     var formatter: CurrencyFormatter? { baseCurrencyId.map { vm.currencyList.info.readyValue?[$0]?.formatter } ?? nil }
 
@@ -77,13 +89,22 @@ struct BudgetFormView: View {
                     pref.theme.field.valueOrHint("N/A", text: data.frequency.rawValue)
                 } )
                 
-                pref.theme.field.view(edit, true, "Flow", editView: {
-                    TextField("Negative for outflow", value: $data.flow.defaultZero, format: .number)
-                        .focused($focusState, equals: 1)
-                        .keyboardType(pref.theme.textPad)
-                    //.keyboardType(pref.theme.decimalPad)
+                pref.theme.field.view(edit, true, "Amount", editView: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Picker("", selection: $isExpense) {
+                            Text("Expense").tag(true)
+                            Text("Income").tag(false)
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+
+                        TextField("Positive amount", value: amountBinding, format: .number)
+                            .focused($focusState, equals: 1)
+                            .keyboardType(pref.theme.textPad)
+                        //.keyboardType(pref.theme.decimalPad)
+                    }
                 }, showView: {
-                    Text(data.flow.formatted(by: formatter))
+                    Text("\(data.isExpenseFlow ? "Expense: " : "Income: ")\(data.flow.formatted(by: formatter))")
                 } )
             }
             
@@ -92,6 +113,10 @@ struct BudgetFormView: View {
                     .focused($focusState, equals: 2)
                     .keyboardType(pref.theme.textPad)
             }
+        }
+        .onAppear {
+            // Infer initial type from stored AMOUNT sign; new entries default to Expense.
+            isExpense = data.id.isVoid || data.flow < 0
         }
         .keyboardState(focus: $focus, focusState: $focusState)
     }
