@@ -49,7 +49,10 @@ enum BudgetFrequency: String, ChoiceProtocol {
     }
 }
 
-struct BudgetData: DataProtocol {
+// PR6.1: value equality lets BudgetViewModel.applyConfiguration detect
+// unchanged configuration (repository reloads create new instances with
+// equal values) and skip a redundant recalculation.
+struct BudgetData: DataProtocol, Equatable {
     var id         : DataId          = .void
     var periodId   : DataId          = .void
     var categoryId : DataId          = .void

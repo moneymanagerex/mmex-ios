@@ -8,7 +8,8 @@
 import Foundation
 import SQLite
 
-struct BudgetPeriodData: DataProtocol {
+// PR6.1: value equality for change-aware configuration sync (see BudgetData).
+struct BudgetPeriodData: DataProtocol, Equatable {
     var id   : DataId = .void
     var name : String = ""
     

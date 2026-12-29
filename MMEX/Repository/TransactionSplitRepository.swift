@@ -92,6 +92,34 @@ extension TransactionSplitRepository {
         return load(forTransactionId: trans.id)
     }
 
+    /// PR6.2: load split rows whose TRANSID is in `transIds`.
+    ///
+    /// The id list is embedded as integer literals (ids come from the
+    /// database, so there is no injection risk) in bounded chunks to stay far
+    /// below SQLite's host-parameter limit — this avoids per-transaction N+1
+    /// queries while keeping the SQL small. Each chunk is a single query that
+    /// can use IDX_SPLITTRANSACTIONS_TRANSID.
+    static let transIdLoadChunkSize = 500
+
+    func load(transIds: [Int64]) -> [TransactionSplitData]? {
+        guard !transIds.isEmpty else { return [] }
+        var result: [TransactionSplitData] = []
+        var offset = 0
+        while offset < transIds.count {
+            let upper = Swift.min(offset + Self.transIdLoadChunkSize, transIds.count)
+            let idList = transIds[offset..<upper].map(String.init).joined(separator: ", ")
+            guard let chunk: [TransactionSplitData] = select(
+                from: Self.table.filter(
+                    SQLite.Expression<Bool>(literal: "TRANSID IN (\(idList))")
+                )
+            ) else { return nil }
+            result.append(contentsOf: chunk)
+            offset = upper
+        }
+        return result
+    }
+
+
     func delete(_ trans: TransactionData) -> Bool {
         let splits = load(for: trans)
         guard let splits else { return false }

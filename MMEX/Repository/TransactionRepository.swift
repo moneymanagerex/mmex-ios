@@ -154,6 +154,26 @@ extension TransactionRepository {
         )
     }
 
+    // PR6.2: load transactions whose TRANSDATE falls in the half-open window
+    // [transDateFrom, transDateBefore).
+    //
+    // TRANSDATE stores zero-padded ISO-8601 timestamps (`yyyy-MM-dd` prefix,
+    // optionally with a time component), so lexicographic string comparison is
+    // chronological and the predicate can use IDX_CHECKINGACCOUNT_TRANSDATE.
+    // NULL/empty dates fall outside any non-empty window and are excluded —
+    // matching the Budget calculator's Swift-side window check, which also
+    // rejects malformed date strings.
+    func load(
+        transDateFrom transDateFrom: String,
+        transDateBefore transDateBefore: String
+    ) -> [RepositoryData]? {
+        return select(
+            from: Self.table
+                .filter(Self.col_transDate >= transDateFrom)
+                .filter(Self.col_transDate < transDateBefore)
+        )
+    }
+
     // load recent transactions
     func loadRecent(
         accountId: DataId? = nil,

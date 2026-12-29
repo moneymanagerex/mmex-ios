@@ -228,15 +228,29 @@ final class BudgetCalculator: BudgetCalculating {
     }
 
     /// Presentation-protocol entry point (see BudgetCalculating).
+    ///
+    /// PR6.1: an unstructured detached task is NOT cancelled when the
+    /// awaiting task is cancelled, so obsolete calculations would keep
+    /// consuming database work after `BudgetViewModel.reloadCalculation`
+    /// superseded them. The worker handle is wired through
+    /// `withTaskCancellationHandler` so outer cancellation propagates, and
+    /// `compute` checks `Task.checkCancellation()` in its attribution loop.
+    /// Stale results still cannot overwrite newer state (the view model's
+    /// `!Task.isCancelled` guards remain the final backstop).
     func calculation(for periodId: DataId, periodName: String) async throws -> BudgetCalculation? {
         let database = db
-        return try await Task.detached(priority: .userInitiated) {
+        let work = Task.detached(priority: .userInitiated) {
             try Self.compute(
                 db: database,
                 periodId: periodId.value,
                 periodName: periodName
             )
-        }.value
+        }
+        return try await withTaskCancellationHandler {
+            try await work.value
+        } onCancel: {
+            work.cancel()
+        }
     }
 
     /// Synchronous computation core (also used directly by tests).
@@ -323,13 +337,26 @@ final class BudgetCalculator: BudgetCalculating {
         let currencyContext = try loadCurrencyContext(db: db)
 
         // 6. Actuals: transactions within the inclusive period window.
+        // PR6.2: the window is applied in SQL (half-open
+        // [startDate, day-after-endDate]) so cost scales with the period,
+        // not the entire transaction history. The Swift-side
+        // `range.contains` guard below remains as a consistency check (it
+        // also rejects malformed date strings SQL would let through).
         let transactions: [TransactionData]?
-        transactions = TransactionRepository(db: db).select(from: TransactionRepository.table)
+        transactions = TransactionRepository(db: db).load(
+            transDateFrom: range.startDate,
+            transDateBefore: range.endDateExcluding
+        )
         guard let transactions else {
             throw BudgetCalculationFailure.missingData("CHECKINGACCOUNT_V1 unreadable")
         }
+        // Splits: only rows belonging to in-window transactions (chunked
+        // TRANSID IN query, no N+1). Out-of-window split rows were never
+        // referenced by the attribution loop before either, so results are
+        // identical.
+        let transIds: [Int64] = transactions.map { Int64($0.id.value) }
         let allSplits: [TransactionSplitData]?
-        allSplits = TransactionSplitRepository(db: db).select(from: TransactionSplitRepository.table)
+        allSplits = TransactionSplitRepository(db: db).load(transIds: transIds)
         let splitsByTransId = Dictionary(
             grouping: allSplits ?? [],
             by: { $0.transId.value }
@@ -345,6 +372,10 @@ final class BudgetCalculator: BudgetCalculating {
 
         var actualByCategory: [Int: Double] = [:]
         for trx in transactions {
+            // PR6.1: stop an obsolete calculation early instead of finishing
+            // attribution over the whole window. No-op outside a task context
+            // (direct synchronous `compute` callers in tests are unaffected).
+            try Task.checkCancellation()
             guard range.contains(dateString: trx.transDate.string) else { continue }
             // Resolve the account currency explicitly. Desktop returns 1.0 only
             // for the base currency or the -1 sentinel (CurrencyHistoryModel.cpp:
