@@ -61,6 +61,50 @@ struct BudgetCalculation: Equatable {
     var directActual: [DataId: Double] = [:]
 }
 
+// MARK: - Presentation magnitudes (display convention only — no calculation)
+//
+// Budget v1 display convention:
+// - Amounts are shown as positive magnitudes; the Expense/Income section
+//   label carries the direction. Native DB signs are never shown as-is.
+// - Remaining = planned magnitude − actual magnitude. Negative means the
+//   plan is exceeded: overspending for Expense, over-delivery for Income.
+// - Refunds naturally reduce expense spending because `actual` is the net
+//   signed attribution sum from the calculator.
+
+extension BudgetFlowProgress {
+    var plannedMagnitude: Double { abs(planned) }
+    var actualMagnitude: Double { abs(actual) }
+    var remainingMagnitude: Double { plannedMagnitude - actualMagnitude }
+}
+
+extension BudgetCategoryProgress {
+    var plannedMagnitude: Double { abs(planned) }
+
+    /// Direction-aware actual display mapping (presentation only).
+    ///
+    /// A tracked row's magnitude shows consumption in the row's OWN budget
+    /// direction (the sign of `planned`), mirroring Desktop's sign-bucketed
+    /// totals row (BudgetPanel.cpp:390-394, replicated by the calculator):
+    /// - planned < 0 (expense): only a negative net actual is spending. A
+    ///   positive net actual (refunds exceeding spending) displays as 0 here;
+    ///   it is accounted in the Income flow totals instead — never as expense.
+    /// - planned > 0 (income): symmetric. A net negative actual (withdrawals /
+    ///   adjustments exceeding income) is never displayed as positive income.
+    /// - planned == 0: untracked activity row; show the raw magnitude.
+    var actualMagnitude: Double {
+        Self.displayActualMagnitude(planned: planned, actual: actual)
+    }
+
+    var remainingMagnitude: Double { plannedMagnitude - actualMagnitude }
+
+    /// Shared mapping so callers rendering own/direct amounts (which carry
+    /// their own planned sign) stay consistent with row display.
+    static func displayActualMagnitude(planned: Double, actual: Double) -> Double {
+        if planned == 0 { return abs(actual) }
+        return planned < 0 ? max(-actual, 0) : max(actual, 0)
+    }
+}
+
 /// On-screen availability of calculated budget progress.
 /// `.unavailable` means no Desktop-compatible calculation engine is wired up;
 /// views must render an unavailable state instead of inventing figures.
@@ -222,6 +266,22 @@ final class BudgetViewModel: ObservableObject {
         entriesByPeriod[periodId]?.first(where: { $0.categoryId == categoryId })
     }
 
+    // MARK: Calculator wiring
+
+    /// Wire a calculator without duplicating database connections: production
+    /// wiring passes the app's shared `ViewModel.db` connection; tests (and
+    /// previews) pass a mock via `override`. An already-set calculator is
+    /// never replaced by a production instance.
+    func attachCalculator(db: Connection?, override: (any BudgetCalculating)? = nil) {
+        if let override {
+            calculator = override
+            return
+        }
+        if calculator == nil, let db {
+            calculator = BudgetCalculator(db: db)
+        }
+    }
+
     // MARK: Calculation slot handling
 
     private var calculationTask: Task<Void, Never>?
@@ -254,7 +314,10 @@ final class BudgetViewModel: ObservableObject {
                     )
                 case .unsupportedCurrencyHistory(let currencies):
                     self.calculationAvailability = .unsupported(
-                        reason: "Currency-history conversion is required for \(currencies.joined(separator: ", ")) and is not supported yet."
+                        reason: "Budget cannot be calculated accurately: historical " +
+                            "exchange rates are required for " +
+                            "\(currencies.joined(separator: ", ")) but are not " +
+                            "supported yet."
                     )
                 case .missingData(let detail):
                     self.calculationAvailability = .failed(reason: detail)
@@ -272,17 +335,36 @@ final class BudgetViewModel: ObservableObject {
 
     // MARK: Related transactions (category detail listing only — no math)
 
+    /// List transactions related to a set of categories for the detail screen.
+    /// A transaction belongs to the list when its own CATEGID is in the set
+    /// OR any of its split rows lands in the set (a split parent's CATEGID
+    /// may be unset or point elsewhere). Each transaction appears exactly
+    /// once — split rows are never double-counted with their parent. This is
+    /// listing hygiene only: no amounts are computed here.
     func loadRelatedTransactions(categoryIds: Set<DataId>, from db: SQLite.Connection?) async {
         isLoadingRelatedTransactions = true
-        let all: [TransactionData] = await Task.detached(priority: .userInitiated) {
-            guard let db else { return [] }
-            return TransactionRepository(db).load() ?? []
-        }.value
+        let loaded: ([TransactionData], [TransactionSplitData]) =
+            await Task.detached(priority: .userInitiated) {
+                guard let db else { return (transactions: [], splits: []) }
+                let transactions: [TransactionData] = TransactionRepository(db).load() ?? []
+                let splits: [TransactionSplitData] = TransactionSplitRepository(db)
+                    .select(from: TransactionSplitRepository.table) ?? []
+                return (transactions, splits)
+            }.value
         guard !Task.isCancelled else { return }
-        relatedTransactions = all
-            .filter { categoryIds.contains($0.categId) }
-            // list hygiene only: hide voided/deleted rows (no budget math)
-            .filter { $0.status != .void && $0.deletedTime.string.isEmpty }
+        let splitCategoriesByTransId = Dictionary(
+            grouping: loaded.1,
+            by: { $0.transId.value }
+        )
+        relatedTransactions = loaded.0
+            .filter { trx in
+                // list hygiene only: hide voided/deleted rows (no budget math)
+                guard trx.status != .void, trx.deletedTime.string.isEmpty else { return false }
+                if categoryIds.contains(trx.categId) { return true }
+                return splitCategoriesByTransId[trx.id.value]?.contains {
+                    categoryIds.contains($0.categId)
+                } ?? false
+            }
         isLoadingRelatedTransactions = false
     }
 }

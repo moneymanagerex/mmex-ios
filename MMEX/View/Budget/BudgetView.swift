@@ -15,7 +15,17 @@ import SwiftUI
 struct BudgetView: View {
     @EnvironmentObject var pref: Preference
     @EnvironmentObject var vm: ViewModel
-    @StateObject private var viewModel = BudgetViewModel()
+    @StateObject private var ownedViewModel = BudgetViewModel()
+    /// Shared instance (e.g. from the Overview card) avoids duplicate,
+    /// independent budget calculations; `nil` keeps the old self-contained
+    /// behavior for other entry points (Insights, previews, tests).
+    private let injectedViewModel: BudgetViewModel?
+
+    private var viewModel: BudgetViewModel { injectedViewModel ?? ownedViewModel }
+
+    init(budgetViewModel: BudgetViewModel? = nil) {
+        self.injectedViewModel = budgetViewModel
+    }
 
     @State private var budgetsIsPresented = false
     @State private var budgetPeriodsIsPresented = false
@@ -39,6 +49,7 @@ struct BudgetView: View {
                     entries: viewModel.entries(for: viewModel.selectedPeriodId).income,
                     isExpense: false
                 )
+                otherActivitySection
             }
         }
         .navigationTitle("Budget")
@@ -61,6 +72,8 @@ struct BudgetView: View {
         .task(id: vm.dataRevision) {
             await vm.loadBudgetList(pref)
             guard !Task.isCancelled else { return }
+            // Production wiring: reuse the app's shared DB connection.
+            viewModel.attachCalculator(db: vm.db)
             viewModel.sync(with: vm)
         }
         .onChange(of: vm.budgetList.state) { _, state in
@@ -100,8 +113,7 @@ struct BudgetView: View {
                     Label("Progress unavailable", systemImage: "exclamationmark.triangle")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                    Text("Planned vs. actual tracking requires the Desktop-compatible " +
-                         "budget calculation engine, which is not wired up yet. " +
+                    Text("Calculated progress requires an open database connection. " +
                          "Budget entries below are shown as configuration data only.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -137,27 +149,38 @@ struct BudgetView: View {
     @ViewBuilder
     private func flowSummary(_ title: String, _ progress: BudgetFlowProgress, isExpense: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.subheadline)
-                .fontWeight(.medium)
+            HStack {
+                Text(title)
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                Spacer()
+                if isExpense, progress.remainingMagnitude < 0 {
+                    Label("Over budget", systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption2)
+                        .foregroundStyle(pref.theme.expenseColor)
+                }
+            }
+            // Display convention: positive magnitudes; direction is carried
+            // by the Expense/Income title. Remaining = planned − actual
+            // magnitudes (negative = plan exceeded).
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Planned").font(.caption2).foregroundStyle(.secondary)
-                    Text(progress.planned.formatted(by: baseFormatter))
+                    Text(progress.plannedMagnitude.formatted(by: baseFormatter))
                         .font(.subheadline)
                 }
                 Spacer()
                 VStack(alignment: .center, spacing: 2) {
                     Text("Actual").font(.caption2).foregroundStyle(.secondary)
-                    Text(progress.actual.formatted(by: baseFormatter))
+                    Text(progress.actualMagnitude.formatted(by: baseFormatter))
                         .font(.subheadline)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("Remaining").font(.caption2).foregroundStyle(.secondary)
-                    Text(progress.remaining.formatted(by: baseFormatter))
+                    Text(progress.remainingMagnitude.formatted(by: baseFormatter))
                         .font(.subheadline)
-                        .foregroundStyle(isExpense && progress.remaining < 0
+                        .foregroundStyle(isExpense && progress.remainingMagnitude < 0
                                          ? pref.theme.expenseColor : .primary)
                 }
             }
@@ -184,7 +207,8 @@ struct BudgetView: View {
                 ForEach(entries, id: \.id) { entry in
                     NavigationLink(destination: BudgetCategoryDetailView(
                         categoryId: entry.categoryId,
-                        periodId: entry.periodId
+                        periodId: entry.periodId,
+                        budgetViewModel: viewModel
                     )) {
                         entryRow(entry, isExpense: isExpense)
                     }
@@ -192,6 +216,50 @@ struct BudgetView: View {
             }
         } header: {
             Text(title)
+        }
+    }
+
+    /// Categories with real activity but no budget entry (plus budgeted
+    /// categories are already covered above). Values come from the same
+    /// calculation; no math here.
+    @ViewBuilder
+    private var otherActivitySection: some View {
+        if case .ready(let calculation) = viewModel.calculationAvailability {
+            let (expenseEntries, incomeEntries) = viewModel.entries(for: viewModel.selectedPeriodId)
+            let budgetedIds = Set(
+                (expenseEntries + incomeEntries).map(\.categoryId)
+            )
+            let others = (calculation.expense.categories + calculation.income.categories)
+                .filter { !budgetedIds.contains($0.id) && ($0.planned != 0 || $0.actual != 0) }
+            if !others.isEmpty {
+                Section("Other activity") {
+                    ForEach(others) { row in
+                        NavigationLink(destination: BudgetCategoryDetailView(
+                            categoryId: row.id,
+                            periodId: viewModel.selectedPeriodId ?? DataId.void,
+                            budgetViewModel: viewModel
+                        )) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack {
+                                    Text(vm.categoryList.evalPath.readyValue?[row.id] ?? "(unknown category)")
+                                        .font(.subheadline)
+                                        .lineLimit(1)
+                                    Spacer(minLength: 8)
+                                    Text(row.actualMagnitude.formatted(by: baseFormatter))
+                                        .font(.subheadline)
+                                        .foregroundStyle(row.actual < 0
+                                                         ? pref.theme.expenseColor
+                                                         : pref.theme.incomeColor)
+                                }
+                                Text("No budget entry — actual only")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(.vertical, 2)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -203,9 +271,22 @@ struct BudgetView: View {
                     .font(.subheadline)
                     .lineLimit(1)
                 Spacer(minLength: 8)
-                Text(entry.flow.formatted(by: baseFormatter) + entry.frequency.suffix)
+                Text((isExpense ? "Expense: " : "Income: ")
+                    + entry.flow.magnitude.formatted(by: baseFormatter)
+                    + entry.frequency.suffix)
                     .font(.subheadline)
                     .foregroundStyle(isExpense ? pref.theme.expenseColor : pref.theme.incomeColor)
+            }
+            // Calculated progress (subtree totals from the shared calculation;
+            // shown as magnitudes only when a real result exists).
+            if case .ready(let calculation) = viewModel.calculationAvailability,
+               let row = calculation.expense.categories.first(where: { $0.id == entry.categoryId })
+                ?? calculation.income.categories.first(where: { $0.id == entry.categoryId }) {
+                Text("Planned \(row.plannedMagnitude.formatted(by: baseFormatter))" +
+                     " · Actual \(row.actualMagnitude.formatted(by: baseFormatter))" +
+                     " · Remaining \(row.remainingMagnitude.formatted(by: baseFormatter))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             if !entry.active {
                 Text("Inactive")
