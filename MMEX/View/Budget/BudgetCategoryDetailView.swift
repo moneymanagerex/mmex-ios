@@ -21,8 +21,20 @@ struct BudgetCategoryDetailView: View {
     @EnvironmentObject var vm: ViewModel
     @EnvironmentObject var context: AppContext
 
-    @StateObject private var viewModel = BudgetViewModel()
+    @StateObject private var ownedViewModel = BudgetViewModel()
+    /// Shared instance from BudgetView/Overview card; avoids duplicate,
+    /// independent budget calculations.
+    private let injectedViewModel: BudgetViewModel?
+
+    private var viewModel: BudgetViewModel { injectedViewModel ?? ownedViewModel }
+
     @State private var budgetsIsPresented = false
+
+    init(categoryId: DataId, periodId: DataId, budgetViewModel: BudgetViewModel? = nil) {
+        self.categoryId = categoryId
+        self.periodId = periodId
+        self.injectedViewModel = budgetViewModel
+    }
 
     var body: some View {
         List {
@@ -43,6 +55,8 @@ struct BudgetCategoryDetailView: View {
         .task(id: vm.dataRevision) {
             await vm.loadBudgetList(pref)
             guard !Task.isCancelled else { return }
+            // Production wiring: reuse the app's shared DB connection.
+            viewModel.attachCalculator(db: vm.db)
             viewModel.sync(with: vm)
             await viewModel.loadRelatedTransactions(
                 categoryIds: subtreeIds,
@@ -89,7 +103,11 @@ struct BudgetCategoryDetailView: View {
                 HStack {
                     Text("Amount")
                     Spacer()
-                    Text(entry.flow.formatted(by: baseFormatter) + entry.frequency.suffix)
+                    // Positive magnitude with an explicit direction label; the
+                    // native negative sign for expenses is never shown raw.
+                    Text("\(entry.isExpenseFlow ? "Expense: " : "Income: ")"
+                        + entry.flow.magnitude.formatted(by: baseFormatter)
+                        + entry.frequency.suffix)
                         .foregroundStyle(entry.flow < 0 ? pref.theme.expenseColor
                                                         : pref.theme.incomeColor)
                 }
@@ -126,9 +144,7 @@ struct BudgetCategoryDetailView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Progress unavailable")
                         .font(.subheadline)
-                    Text("This category's planned, actual and remaining amounts require " +
-                         "the Desktop-compatible budget calculation engine, which is not " +
-                         "wired up yet.")
+                    Text("Calculated progress requires an open database connection.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -150,32 +166,55 @@ struct BudgetCategoryDetailView: View {
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 4)
             case .ready(let calculation):
-                // Render only from verified calculation data, matching the
-                // entry's flow direction (negative AMOUNT = expense).
-                let isExpense = (budgetEntry?.flow ?? 0) < 0
-                let progress = calculation.expense.categories.first(where: { $0.id == categoryId })
-                    ?? calculation.income.categories.first(where: { $0.id == categoryId })
-                if let progress {
+                // Render only from verified calculation data. Rows carry subtree
+                // rollups (parents include descendants); magnitudes are positive
+                // and the direction comes from the matched flow section.
+                let isExpense = calculation.expense.categories.contains { $0.id == categoryId }
+                if let progress = calculation.expense.categories.first(where: { $0.id == categoryId })
+                    ?? calculation.income.categories.first(where: { $0.id == categoryId }) {
+                    // Subtree rollup (Desktop display rows): this category plus
+                    // all descendant categories.
                     HStack {
-                        Text("Planned"); Spacer()
-                        Text(progress.planned.formatted(by: baseFormatter))
+                        Text("Planned (incl. subcategories)"); Spacer()
+                        Text(progress.plannedMagnitude.formatted(by: baseFormatter))
                     }
                     HStack {
-                        Text("Actual"); Spacer()
-                        Text(progress.actual.formatted(by: baseFormatter))
+                        Text("Actual (incl. subcategories)"); Spacer()
+                        Text(progress.actualMagnitude.formatted(by: baseFormatter))
                     }
                     HStack {
                         Text("Remaining"); Spacer()
-                        Text(progress.remaining.formatted(by: baseFormatter))
-                            .foregroundStyle(isExpense && progress.remaining < 0
+                        Text(progress.remainingMagnitude.formatted(by: baseFormatter))
+                            .foregroundStyle(isExpense && progress.remainingMagnitude < 0
                                              ? pref.theme.expenseColor : .primary)
+                    }
+                    // Own (direct) amounts, kept distinct from the rollup so
+                    // inherited funding is never confused with own funding.
+                    // Direction-aware mapping: a crossing net actual is never
+                    // shown as positive spending/income.
+                    let ownPlanned = calculation.directPlanned[categoryId]
+                    let ownActual = calculation.directActual[categoryId]
+                    if ownPlanned != nil || ownActual != nil {
+                        let ownActualDisplay = BudgetCategoryProgress.displayActualMagnitude(
+                            planned: ownPlanned ?? progress.planned,
+                            actual: ownActual ?? 0
+                        )
+                        Text("Own only: planned \((ownPlanned ?? 0).magnitude.formatted(by: baseFormatter))" +
+                             " · actual \(ownActualDisplay.formatted(by: baseFormatter))")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                     }
                     if progress.status == .over {
                         Label("Over budget", systemImage: "exclamationmark.triangle.fill")
                             .font(.caption)
                             .foregroundStyle(pref.theme.expenseColor)
+                    } else if progress.status == .nearLimit {
+                        Label("Near limit", systemImage: "exclamationmark.triangle")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
-                } else {                    Text("No progress data for this category.")
+                } else {
+                    Text("No calculated progress for this category.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -190,17 +229,31 @@ struct BudgetCategoryDetailView: View {
                 ForEach(directChildIds, id: \.self) { childId in
                     NavigationLink(destination: BudgetCategoryDetailView(
                         categoryId: childId,
-                        periodId: periodId
+                        periodId: periodId,
+                        budgetViewModel: viewModel
                     )) {
                         HStack {
-                            Text(vm.categoryList.data.readyValue?[childId]?.name ?? "(unknown)")
-                                .font(.subheadline)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(vm.categoryList.data.readyValue?[childId]?.name ?? "(unknown)")
+                                    .font(.subheadline)
+                                if let descendants =
+                                    vm.categoryList.evalTree.readyValue?.descendantIds(of: childId),
+                                   descendants.count > 1 {
+                                    Text("+\(descendants.count) more")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
                             Spacer()
-                            if let descendants =
-                                vm.categoryList.evalTree.readyValue?.descendantIds(of: childId),
-                               descendants.count > 1 {
-                                Text("+\(descendants.count)")
-                                    .font(.caption2)
+                            // Child's own subtree totals from the shared
+                            // calculation (no local math).
+                            if case .ready(let calculation) = viewModel.calculationAvailability,
+                               let row = calculation.expense.categories.first(where: { $0.id == childId })
+                                ?? calculation.income.categories.first(where: { $0.id == childId }),
+                               row.planned != 0 || row.actual != 0 {
+                                Text("Planned \(row.plannedMagnitude.formatted(by: baseFormatter))" +
+                                     " · Actual \(row.actualMagnitude.formatted(by: baseFormatter))")
+                                    .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
                         }

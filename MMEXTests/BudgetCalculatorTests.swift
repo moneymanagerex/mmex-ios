@@ -393,6 +393,89 @@ final class BudgetCalculatorTests: XCTestCase {
         XCTAssertEqual(actual(of: calculation!, categoryId: 900), -110, accuracy: tolerance)
     }
 
+    // MARK: - PR4: USECURRENCYHISTORY scope (INFOTABLE_V1, Desktop default true)
+
+    func testUseCurrencyHistoryMissingDefaultsToTrueAndRefusesHistoryCurrencies() throws {
+        // No USECURRENCYHISTORY key in INFOTABLE_V1: PrefModel default is true
+        // (PrefModel.cpp:268-270), so a foreign currency WITH history rows must
+        // be refused, never approximated with BASECONVRATE.
+        let fixture = makeFixture(
+            id: "unit-hist-default",
+            period: BudgetFixturePeriod(id: 1, name: "2025"),
+            categories: [BudgetFixtureCategory(id: 900, name: "Groceries", parentId: -1)],
+            currencies: [
+                BudgetFixtureCurrency(id: 1, name: "USD", symbol: "US$", baseConvRate: 1.0),
+                BudgetFixtureCurrency(id: 2, name: "EUR", symbol: "€", baseConvRate: 1.1)
+            ],
+            accounts: [
+                BudgetFixtureAccount(id: 1, name: "Checking", currencyId: 1),
+                BudgetFixtureAccount(id: 2, name: "Euro acct", currencyId: 2)
+            ],
+            infotable: [BudgetFixtureInfotableEntry(name: "BASECURRENCYID", value: "1")],
+            currencyHistory: [
+                BudgetFixtureCurrencyHistory(id: 1, currencyId: 2, date: "2025-06-14", value: 1.2)
+            ],
+            transactions: [makeTransaction(id: 1, account: 2, amount: 100)]
+        )
+        let db = try seededDatabase(for: fixture)
+        XCTAssertThrowsError(try BudgetCalculator.compute(db: db, periodId: 1, periodName: "2025")) { error in
+            guard case BudgetCalculationFailure.unsupportedCurrencyHistory(let currencies) = error else {
+                return XCTFail("expected .unsupportedCurrencyHistory with default TRUE, got \(error)")
+            }
+            XCTAssertEqual(currencies, ["EUR"])
+        }
+    }
+
+    func testUseCurrencyHistoryTrueWithNoHistoryRowsUsesBaseConvRate() throws {
+        // Explicit TRUE + zero history rows for the foreign currency:
+        // Desktop falls back to BASECONVRATE (CurrencyHistoryModel.cpp:122-127).
+        let fixture = makeFixture(
+            id: "unit-hist-true-no-rows",
+            period: BudgetFixturePeriod(id: 1, name: "2025"),
+            categories: [BudgetFixtureCategory(id: 900, name: "Groceries", parentId: -1)],
+            currencies: [
+                BudgetFixtureCurrency(id: 1, name: "USD", symbol: "US$", baseConvRate: 1.0),
+                BudgetFixtureCurrency(id: 2, name: "EUR", symbol: "€", baseConvRate: 1.1)
+            ],
+            accounts: [
+                BudgetFixtureAccount(id: 1, name: "Checking", currencyId: 1),
+                BudgetFixtureAccount(id: 2, name: "Euro acct", currencyId: 2)
+            ],
+            infotable: [
+                BudgetFixtureInfotableEntry(name: "BASECURRENCYID", value: "1"),
+                BudgetFixtureInfotableEntry(name: "USECURRENCYHISTORY", value: "TRUE")
+            ],
+            transactions: [makeTransaction(id: 1, account: 2, amount: 100)]
+        )
+        let db = try seededDatabase(for: fixture)
+        let calculation = try BudgetCalculator.compute(db: db, periodId: 1, periodName: "2025")
+        XCTAssertEqual(actual(of: calculation!, categoryId: 900), -110, accuracy: tolerance)
+    }
+
+    func testBaseCurrencyWithHistoryRowsStaysRateOne() throws {
+        // History rows for the BASE currency itself never trigger the refusal
+        // and never change the rate: base always converts at 1.0
+        // (CurrencyHistoryModel.cpp:103-108).
+        let fixture = makeFixture(
+            id: "unit-hist-base",
+            period: BudgetFixturePeriod(id: 1, name: "2025"),
+            categories: [BudgetFixtureCategory(id: 900, name: "Groceries", parentId: -1)],
+            currencies: [BudgetFixtureCurrency(id: 1, name: "USD", symbol: "US$", baseConvRate: 1.0)],
+            accounts: [BudgetFixtureAccount(id: 1, name: "Checking", currencyId: 1)],
+            infotable: [
+                BudgetFixtureInfotableEntry(name: "BASECURRENCYID", value: "1"),
+                BudgetFixtureInfotableEntry(name: "USECURRENCYHISTORY", value: "TRUE")
+            ],
+            currencyHistory: [
+                BudgetFixtureCurrencyHistory(id: 1, currencyId: 1, date: "2025-06-14", value: 9.9)
+            ],
+            transactions: [makeTransaction(id: 1, amount: 100)]
+        )
+        let db = try seededDatabase(for: fixture)
+        let calculation = try BudgetCalculator.compute(db: db, periodId: 1, periodName: "2025")
+        XCTAssertEqual(actual(of: calculation!, categoryId: 900), -100, accuracy: tolerance)
+    }
+
     // MARK: - Invalid / unsupported periods
 
     func testInvalidPeriodNamesAreRejected() throws {
