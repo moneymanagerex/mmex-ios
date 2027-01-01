@@ -365,6 +365,14 @@ final class BudgetCalculator: BudgetCalculating {
             grouping: allSplits ?? [],
             by: { $0.transId.value }
         )
+        // Desktop D6 parity: stock/asset TRANSLINK rows leave category actuals
+        // entirely (split parents included). Only typed links count; bogus
+        // LINKTYPE values fall back to RefType.transaction and stay ordinary.
+        let investmentIds = Set(
+            (TransactionLinkRepository(db: db).load() ?? [])
+                .filter { TransactionLinkData.refTypes.contains($0.refType) }
+                .map(\.transId)
+        )
         let accounts: [AccountData]?
         accounts = AccountRepository(db: db).select(from: AccountRepository.table)
         guard let accounts else {
@@ -410,7 +418,8 @@ final class BudgetCalculator: BudgetCalculating {
             for attribution in BudgetTransactionAttributor.attribute(
                 trx,
                 splits: splitsByTransId[trx.id.value] ?? [],
-                rate: rate
+                rate: rate,
+                investmentIds: investmentIds
             ) {
                 actualByCategory[attribution.categoryId, default: 0] += attribution.amount
             }
