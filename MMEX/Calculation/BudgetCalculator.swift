@@ -66,13 +66,17 @@ enum BudgetTransactionAttributor {
     ///   parent's conversion rate; the parent CATEGID and amount are ignored;
     /// - splitless transfers are skipped (v1: no BUDGET_INCLUDE_TRANSFERS);
     /// - splitless foreign asset/stock transfers are skipped (Desktop parity);
+    /// - rows linked to a stock/asset (TRANSLINK) are skipped entirely,
+    ///   including their split parents (Desktop D6 / P2 Q8 parity);
     /// - otherwise withdrawal is negative and deposit positive (TrxData::account_flow).
     static func attribute(
         _ trx: TransactionData,
         splits: [TransactionSplitData],
-        rate: Double
+        rate: Double,
+        investmentIds: Set<DataId>
     ) -> [BudgetTransactionAttribution] {
         guard isValid(trx) else { return [] }
+        if investmentIds.contains(trx.id) { return [] }
 
         if !splits.isEmpty {
             return splits.compactMap { split in
@@ -361,6 +365,14 @@ final class BudgetCalculator: BudgetCalculating {
             grouping: allSplits ?? [],
             by: { $0.transId.value }
         )
+        // Desktop D6 parity: stock/asset TRANSLINK rows leave category actuals
+        // entirely (split parents included). Only typed links count; bogus
+        // LINKTYPE values fall back to RefType.transaction and stay ordinary.
+        let investmentIds = Set(
+            (TransactionLinkRepository(db: db).load() ?? [])
+                .filter { TransactionLinkData.refTypes.contains($0.refType) }
+                .map(\.transId)
+        )
         let accounts: [AccountData]?
         accounts = AccountRepository(db: db).select(from: AccountRepository.table)
         guard let accounts else {
@@ -406,7 +418,8 @@ final class BudgetCalculator: BudgetCalculating {
             for attribution in BudgetTransactionAttributor.attribute(
                 trx,
                 splits: splitsByTransId[trx.id.value] ?? [],
-                rate: rate
+                rate: rate,
+                investmentIds: investmentIds
             ) {
                 actualByCategory[attribution.categoryId, default: 0] += attribution.amount
             }
