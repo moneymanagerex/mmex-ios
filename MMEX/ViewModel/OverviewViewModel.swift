@@ -48,7 +48,13 @@ final class OverviewViewModel: ObservableObject {
             )
             let investmentTransactionIds: Set<DataId>
             if let database {
-                investmentTransactionIds = Set(TransactionLinkRepository(db: database).load()?.map(\.transId) ?? [])
+                // Desktop D6 / PocketMMEX parity: only stock/asset TRANSLINK rows
+                // leave the P&L; bogus LINKTYPE values stay ordinary.
+                investmentTransactionIds = Set(
+                    TransactionLinkRepository(db: database).load()?
+                        .filter { TransactionLinkData.refTypes.contains($0.refType) }
+                        .map(\.transId) ?? []
+                )
             } else {
                 investmentTransactionIds = []
             }

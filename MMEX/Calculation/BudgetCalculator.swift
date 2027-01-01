@@ -66,13 +66,17 @@ enum BudgetTransactionAttributor {
     ///   parent's conversion rate; the parent CATEGID and amount are ignored;
     /// - splitless transfers are skipped (v1: no BUDGET_INCLUDE_TRANSFERS);
     /// - splitless foreign asset/stock transfers are skipped (Desktop parity);
+    /// - rows linked to a stock/asset (TRANSLINK) are skipped entirely,
+    ///   including their split parents (Desktop D6 / P2 Q8 parity);
     /// - otherwise withdrawal is negative and deposit positive (TrxData::account_flow).
     static func attribute(
         _ trx: TransactionData,
         splits: [TransactionSplitData],
-        rate: Double
+        rate: Double,
+        investmentIds: Set<DataId>
     ) -> [BudgetTransactionAttribution] {
         guard isValid(trx) else { return [] }
+        if investmentIds.contains(trx.id) { return [] }
 
         if !splits.isEmpty {
             return splits.compactMap { split in

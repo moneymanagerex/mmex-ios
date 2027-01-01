@@ -691,7 +691,7 @@ final class BudgetCalculatorTests: XCTestCase {
         // AS_TRANSFER sentinel (32702) on a non-transfer row: foreign transfer.
         let trx = makeTrx(transCode: .withdrawal, amount: 500, toAccountId: 32702)
         XCTAssertTrue(BudgetTransactionAttributor.isForeignAsTransfer(trx))
-        XCTAssertEqual(BudgetTransactionAttributor.attribute(trx, splits: [], rate: 1.0), [])
+        XCTAssertEqual(BudgetTransactionAttributor.attribute(trx, splits: [], rate: 1.0, investmentIds: []), [])
         // Self-referencing to-account is also a foreign transfer per Desktop.
         let selfRef = makeTrx(transCode: .deposit, amount: 500, toAccountId: 1)
         XCTAssertTrue(BudgetTransactionAttributor.isForeignAsTransfer(selfRef))
@@ -699,7 +699,7 @@ final class BudgetCalculatorTests: XCTestCase {
 
     func testOrdinaryTransferIsExcluded() throws {
         let trx = makeTrx(transCode: .transfer, amount: 200)
-        XCTAssertEqual(BudgetTransactionAttributor.attribute(trx, splits: [], rate: 1.0), [])
+        XCTAssertEqual(BudgetTransactionAttributor.attribute(trx, splits: [], rate: 1.0, investmentIds: []), [])
     }
 
     func testTransferWithSplitsReplicatesDesktopQuirk() throws {
@@ -712,7 +712,7 @@ final class BudgetCalculatorTests: XCTestCase {
             id: DataId(1), transId: DataId(1),
             categId: DataId(900), amount: 200, notes: ""
         )]
-        let attributed = BudgetTransactionAttributor.attribute(trx, splits: splits, rate: 1.0)
+        let attributed = BudgetTransactionAttributor.attribute(trx, splits: splits, rate: 1.0, investmentIds: [])
         XCTAssertEqual(attributed, [BudgetTransactionAttribution(categoryId: 900, amount: 200)])
     }
 
@@ -725,18 +725,42 @@ final class BudgetCalculatorTests: XCTestCase {
             id: DataId(1), transId: DataId(1), categId: DataId(900), amount: 40, notes: ""
         )
         let withdrawal = BudgetTransactionAttributor.attribute(
-            makeTrx(transCode: .withdrawal, amount: 40), splits: [split], rate: 1.0
+            makeTrx(transCode: .withdrawal, amount: 40), splits: [split], rate: 1.0,
+            investmentIds: []
         )
         let deposit = BudgetTransactionAttributor.attribute(
-            makeTrx(transCode: .deposit, amount: 40), splits: [split], rate: 1.0
+            makeTrx(transCode: .deposit, amount: 40), splits: [split], rate: 1.0,
+            investmentIds: []
         )
         XCTAssertEqual(withdrawal, [BudgetTransactionAttribution(categoryId: 900, amount: -40)])
         XCTAssertEqual(deposit, [BudgetTransactionAttribution(categoryId: 900, amount: 40)])
         // Conversion applied exactly once, on the signed split amount.
         let converted = BudgetTransactionAttributor.attribute(
-            makeTrx(transCode: .withdrawal, amount: 40), splits: [split], rate: 1.1
+            makeTrx(transCode: .withdrawal, amount: 40), splits: [split], rate: 1.1,
+            investmentIds: []
         )
         XCTAssertEqual(converted.first?.amount ?? 0, -44, accuracy: 1e-9)
+    }
+
+    func testLinkedParentSkipsSplitsAndOrdinary() {
+        // Desktop D6 / P2 Q8 parity: a stock/asset-linked parent leaves
+        // category actuals entirely, split children included.
+        let linked = DataId(1)
+        let split = TransactionSplitData(
+            id: DataId(1), transId: DataId(1), categId: DataId(900), amount: 40, notes: ""
+        )
+        XCTAssertEqual(BudgetTransactionAttributor.attribute(
+            makeTrx(transCode: .withdrawal, amount: 40), splits: [split], rate: 1.0,
+            investmentIds: [linked]), [])
+        XCTAssertEqual(BudgetTransactionAttributor.attribute(
+            makeTrx(transCode: .withdrawal, amount: 40), splits: [], rate: 1.0,
+            investmentIds: [linked]), [])
+        // Unlinked rows are unaffected by the same investmentIds set.
+        XCTAssertFalse(
+            BudgetTransactionAttributor.attribute(
+                makeTrx(transCode: .withdrawal, amount: 40), splits: [], rate: 1.0,
+                investmentIds: [DataId(2)]).isEmpty
+        )
     }
 
     func testUnknownCurrencyIsRefusedNotTreatedAsBase() throws {
@@ -821,12 +845,12 @@ final class BudgetCalculatorTests: XCTestCase {
     func testVoidAndDeletedRowsAreAlwaysExcluded() throws {
         let voided = makeTrx(transCode: .withdrawal, amount: 50, status: .void)
         let deleted = makeTrx(transCode: .withdrawal, amount: 50, deleted: "2025-06-16 10:00:00")
-        XCTAssertEqual(BudgetTransactionAttributor.attribute(voided, splits: [], rate: 1.0), [])
-        XCTAssertEqual(BudgetTransactionAttributor.attribute(deleted, splits: [], rate: 1.0), [])
+        XCTAssertEqual(BudgetTransactionAttributor.attribute(voided, splits: [], rate: 1.0, investmentIds: []), [])
+        XCTAssertEqual(BudgetTransactionAttributor.attribute(deleted, splits: [], rate: 1.0, investmentIds: []), [])
         // Even split rows on void/deleted parents are excluded (WHERE filter runs first).
         let splits = [TransactionSplitData(
             id: DataId(1), transId: DataId(1), categId: DataId(900), amount: 50, notes: ""
         )]
-        XCTAssertEqual(BudgetTransactionAttributor.attribute(voided, splits: splits, rate: 1.0), [])
+        XCTAssertEqual(BudgetTransactionAttributor.attribute(voided, splits: splits, rate: 1.0, investmentIds: []), [])
     }
 }
